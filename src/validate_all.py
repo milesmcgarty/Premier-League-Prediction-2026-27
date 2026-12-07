@@ -420,6 +420,53 @@ def snapshot_provenance_checks():
           f"{c}; {len(dirty or [])} uncommitted src/ path(s)")
 
 
+def odds_fill_checks():
+    """fixtures.fill_played_odds: empty cells only, and all-or-nothing on agreement."""
+    section("11. FIXTURE ODDS FILL-IN (played matches, from the season results file)")
+    import fixtures as FX
+
+    t = pd.Timestamp
+    fx = pd.DataFrame({
+        "date": [t("2026-08-22 15:00"), t("2026-08-23 14:00"), t("2026-12-12 15:00")],
+        "home_team": ["A", "C", "E"], "away_team": ["B", "D", "F"],
+        "home_goals": [2.0, 0.0, None], "away_goals": [1.0, 0.0, None],
+        "finished": [True, True, False],
+        "B365H": [1.5, None, None], "B365D": [4.0, None, None], "B365A": [6.0, None, None],
+        "AvgH": [1.5, None, None], "AvgD": [4.0, None, None], "AvgA": [6.0, None, None]})
+    res = pd.DataFrame({
+        "date": [t("2026-08-22"), t("2026-08-23")],
+        "home_team": ["A", "C"], "away_team": ["B", "D"],
+        "home_goals": [2, 0], "away_goals": [1, 0],
+        "B365H": [9.9, 2.1], "B365D": [9.9, 3.2], "B365A": [9.9, 3.5],
+        "AvgH": [9.9, 2.0], "AvgD": [9.9, 3.1], "AvgA": [9.9, 3.6]})
+    out, rep = FX.fill_played_odds(fx, res)
+    check("empty cells on a played fixture are filled",
+          out.loc[1, "B365H"] == 2.1 and out.loc[1, "AvgA"] == 3.6)
+    check("odds already on file are never overwritten",
+          out.loc[0, "B365H"] == 1.5 and rep["existing_differ"] == 6, str(rep))
+    check("unplayed fixtures and every non-odds column are untouched",
+          out.loc[2, FX.ODDS_COLS].isna().all()
+          and out.drop(columns=FX.ODDS_COLS).equals(fx.drop(columns=FX.ODDS_COLS)))
+
+    def refuses(r):
+        try:
+            FX.fill_played_odds(fx, r)
+        except ValueError:
+            return True
+        return False
+
+    bad_score = res.copy(); bad_score.loc[1, "away_goals"] = 1
+    bad_date = res.copy(); bad_date.loc[1, "date"] = t("2026-08-24")
+    unknown = res.copy(); unknown.loc[1, "home_team"] = "Z"
+    unplayed = pd.concat([res, pd.DataFrame({"date": [t("2026-12-12")],
+                                             "home_team": ["E"], "away_team": ["F"],
+                                             "home_goals": [1], "away_goals": [1]})],
+                         ignore_index=True)
+    check("a score disagreement fills NOTHING (raises)", refuses(bad_score))
+    check("a date disagreement, an unknown fixture or an unplayed one all raise",
+          refuses(bad_date) and refuses(unknown) and refuses(unplayed))
+
+
 def main():
     quick = "--quick" in sys.argv
     m = load_matches().dropna(subset=["home_goals", "away_goals"])
@@ -438,6 +485,7 @@ def main():
     xg_checks(m)
     market_prior_checks(m)
     snapshot_provenance_checks()
+    odds_fill_checks()
 
     section("SUMMARY")
     passed = sum(1 for _, ok, _ in RESULTS if ok)

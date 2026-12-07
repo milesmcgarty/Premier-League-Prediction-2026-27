@@ -26,6 +26,10 @@ FPL_BOOTSTRAP = "https://fantasy.premierleague.com/api/bootstrap-static/"
 # sources are joined.
 FD_FIXTURES = "https://www.football-data.co.uk/fixtures.csv"
 FD_DIV = {"E0": "Prem", "E1": "Champ"}
+# football-data's RESULTS file for the season so far: every PLAYED match, with
+# the same pre-match odds series fixtures.csv carries for upcoming ones.
+FD_SEASON = "https://www.football-data.co.uk/mmz4281/{season}/{div}.csv"
+ODDS_COLS = ["B365H", "B365D", "B365A", "AvgH", "AvgD", "AvgA"]
 CURRENT_SEASON = "2627"
 UA = {"User-Agent": "Mozilla/5.0 (PL-prediction-project; personal analysis)"}
 
@@ -156,6 +160,107 @@ def merge_existing_odds(df, season=CURRENT_SEASON):
     return out
 
 
+def fetch_season_results(season=CURRENT_SEASON, div="E0"):
+    """football-data's season-so-far results for one division, canonical names.
+
+    Read in memory; nothing is saved. Returns date, teams, full-time score and
+    the odds columns the fixture table carries.
+    """
+    import io
+    url = FD_SEASON.format(season=season, div=div)
+    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30) as r:
+        raw = r.read()
+    try:
+        txt = raw.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        txt = raw.decode("latin1")
+    d = pd.read_csv(io.StringIO(txt)).dropna(how="all")
+    t = pd.read_csv(TEAMS_CSV)
+    name = dict(zip(t["football_data"], t["canonical_name"]))
+    unmapped = sorted({n for n in set(d["HomeTeam"]) | set(d["AwayTeam"])
+                       if n not in name})
+    if unmapped:
+        raise ValueError(
+            f"football-data team name(s) missing from {TEAMS_CSV.name}: "
+            f"{unmapped}. Add them before trusting the join.")
+    out = pd.DataFrame({
+        "date": pd.to_datetime(d["Date"], format="%d/%m/%Y"),
+        "home_team": d["HomeTeam"].map(name),
+        "away_team": d["AwayTeam"].map(name),
+        "home_goals": pd.to_numeric(d["FTHG"]),
+        "away_goals": pd.to_numeric(d["FTAG"]),
+    })
+    for c in ODDS_COLS:
+        if c in d.columns:
+            out[c] = pd.to_numeric(d[c], errors="coerce")
+    return out
+
+
+def fill_played_odds(fixtures, results):
+    """Fill MISSING odds on played fixtures from football-data's season results.
+
+    WHY. Odds reach the fixture table only through fixtures.csv, which carries
+    the next few days, so a week the harness is not run is a week of odds lost
+    for good. Between 2026-09-10 and 2026-12-07 it was not run for 88 days,
+    leaving each team ONE priced fixture (GW1) and the market prior at 1/6 of
+    its validated strength. The season results file carries the same series for
+    every played match: GW1's ten values on file matched it exactly.
+
+    Rules, each able to fail structurally:
+      - only EMPTY cells are filled; odds already on file were recorded at the
+        time and are never overwritten (disagreements are counted, not acted on);
+      - every results row must match a fixture that is finished, on the same
+        date, with the SAME score. Otherwise NOTHING is filled (ValueError): a
+        join that disagrees on the score is joining the wrong matches.
+
+    Returns (filled table, report dict).
+    """
+    key = ["home_team", "away_team"]
+    if results.duplicated(key).any():
+        raise ValueError("results file lists a fixture twice")
+    cols = [c for c in ODDS_COLS if c in results.columns and c in fixtures.columns]
+    m = results.merge(fixtures[key + ["date", "home_goals", "away_goals", "finished"]],
+                      on=key, how="left", suffixes=("_fd", ""), indicator=True)
+    problems = []
+    for _, r in m[m["_merge"] != "both"].iterrows():
+        problems.append(f"no fixture for {r.home_team} v {r.away_team}")
+    b = m[m["_merge"] == "both"]
+    for _, r in b.iterrows():
+        tag = f"{r.home_team} v {r.away_team}"
+        if not bool(r.finished):
+            problems.append(f"{tag}: in the results file but not finished in ours")
+        elif (r.home_goals_fd, r.away_goals_fd) != (r.home_goals, r.away_goals):
+            problems.append(f"{tag}: score {r.home_goals_fd:.0f}-{r.away_goals_fd:.0f}"
+                            f" there, {r.home_goals:.0f}-{r.away_goals:.0f} here")
+        if r.date_fd.normalize() != pd.Timestamp(r.date).normalize():
+            problems.append(f"{tag}: dated {r.date_fd.date()} there, "
+                            f"{pd.Timestamp(r.date).date()} here")
+    if problems:
+        raise ValueError(f"{len(problems)} disagreement(s) between the results file "
+                         "and the fixture table; nothing filled: " + "; ".join(problems[:10]))
+
+    out = fixtures.merge(results[key + cols], on=key, how="left", suffixes=("", "_fd"))
+    rep = {"results_rows": len(results), "matched": len(b), "filled_cells": {},
+           "existing_compared": 0, "existing_differ": 0, "existing_max_abs_diff": 0.0}
+    priced_before = int(fixtures[cols[0]].notna().sum()) if cols else 0
+    for c in cols:
+        new, old = out[c + "_fd"], out[c]
+        both = old.notna() & new.notna()
+        if c == cols[0]:
+            rep["existing_compared"] = int(both.sum())
+        diff = (old[both] - new[both]).abs()
+        rep["existing_differ"] += int((diff > 0).sum())
+        rep["existing_max_abs_diff"] = max(rep["existing_max_abs_diff"],
+                                           float(diff.max()) if len(diff) else 0.0)
+        fill = old.isna() & new.notna()
+        rep["filled_cells"][c] = int(fill.sum())
+        out.loc[fill, c] = new[fill]
+        out = out.drop(columns=[c + "_fd"])
+    rep["priced_before"] = priced_before
+    rep["priced_after"] = int(out[cols[0]].notna().sum()) if cols else 0
+    return out, rep
+
+
 def save_fixtures(df, season=CURRENT_SEASON):
     FIXTURES_DIR.mkdir(parents=True, exist_ok=True)
     p = FIXTURES_DIR / f"{season}.csv"
@@ -179,6 +284,25 @@ def played_matches(fixtures):
 
 
 if __name__ == "__main__":
+    import sys
+    if "--fill-played-odds" in sys.argv:
+        # Recover odds for played fixtures the weekly runs never captured.
+        # Fills empty cells only; see fill_played_odds for the rules.
+        df = load_fixtures()
+        res = fetch_season_results()
+        print(f"football-data {CURRENT_SEASON} results file: {len(res)} played "
+              f"matches, {res['date'].min().date()} -> {res['date'].max().date()}")
+        df, rep = fill_played_odds(df, res)
+        path = save_fixtures(df)
+        print(f"  matched {rep['matched']}/{rep['results_rows']}; scores and dates agree on all")
+        print(f"  filled cells: {rep['filled_cells']}")
+        print(f"  odds already on file compared: {rep['existing_compared']} fixtures, "
+              f"{rep['existing_differ']} cell(s) differ (max {rep['existing_max_abs_diff']}); "
+              "kept as recorded")
+        print(f"  priced fixtures: {rep['priced_before']} -> {rep['priced_after']}")
+        print(f"  saved to {path.relative_to(ROOT)}")
+        sys.exit(0)
+
     print(f"Fetching {CURRENT_SEASON} fixtures from the FPL API...")
     df = fetch_fpl_fixtures()
     try:
