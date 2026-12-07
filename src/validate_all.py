@@ -438,6 +438,12 @@ def snapshot_provenance_checks():
                 refused.append(True)
     check("manual notes load only as a non-empty list of non-empty strings",
           ok_items and all(refused), str(refused))
+    as_of = pd.Timestamp("2026-09-10 12:00")
+    hz = pd.DataFrame({"date": as_of + pd.to_timedelta([-30, -1, 3, 6.99, 7, 40], unit="D")})
+    kept = H._prior_fixtures(hz, as_of, horizon_days=7)
+    check("market prior is offered no fixture kicking off >= as_of + horizon",
+          list(kept.index) == [0, 1, 2, 3], f"kept rows {list(kept.index)} of 0-5")
+
     import numpy, scipy
     env = H._environment()
     check("environment records the versions actually running",

@@ -26,6 +26,7 @@ import dixon_coles as dc
 import availability as AVAIL
 import contracts
 import market_prior as MP
+import odds as O
 import outrights as OR
 import simulate as S
 from fixtures import CURRENT_SEASON, load_fixtures, played_matches
@@ -34,6 +35,36 @@ from paths import ROOT, load_matches
 SNAPSHOT_DIR = ROOT / "data" / "snapshots"
 N_SIMS = 20000
 UPCOMING_DAYS = 10          # how far ahead to publish match probabilities
+PRIOR_ODDS_HORIZON_DAYS = 7  # the market prior reads odds only this far past as_of
+PRIOR_BOOK = "B365"          # the book the market prior was validated on
+
+
+def _prior_fixtures(fx, as_of, horizon_days=PRIOR_ODDS_HORIZON_DAYS):
+    """The fixtures whose odds a run dated `as_of` may hand to the market prior.
+
+    The fixture table records when a match kicks off, never when its price was
+    captured, and the prior used to read every price on file. A back-dated run
+    on the live table therefore read prices collected AFTER its own date.
+    Found 2026-12-07: fill_played_odds had just backfilled GW2-13 (120
+    fixtures) in one go, and a re-run of the 2026-09-10 snapshot took six
+    priced fixtures per team where the real run had one.
+
+    Kick-off stands in for capture time: only fixtures kicking off before
+    as_of + horizon_days are offered. The horizon covers what the upcoming-odds
+    feed lists, so a live run should withhold nothing; meta.json's
+    market_prior_odds_withheld counts it on every run rather than assuming it.
+
+    THE BOUNDARY. Exact point-in-time replay is NOT possible from the fixture
+    table at all, because it holds no capture times. This filter only stops a
+    back-dated run reading the future wholesale. A price for a fixture inside
+    the horizon may still have been published after as_of, and a back-dated
+    run sees what a weekly run WOULD have held, not what the table actually
+    held then. For prices the weekly run collects, kick-off is within days of
+    capture, so the proxy is close; for the 2026-12-07 backfill it is not.
+    Exact replay needs the table as it stood, from git history (the 09-10
+    reproduction reads it from d74c181).
+    """
+    return fx[fx["date"] < as_of + pd.Timedelta(days=horizon_days)]
 
 
 def _git_dirty_src():
@@ -215,8 +246,12 @@ def run_snapshot(season=CURRENT_SEASON, as_of=None, n_sims=N_SIMS,
     promoted = sorted(S.promoted_teams(_all, season, league))
     season_teams = sorted(set(fx["home_team"]) | set(fx["away_team"]))
     prior_info = {}
+    prior_fx = _prior_fixtures(fx, as_of)
+    prior_withheld = int(O.has_odds(fx, PRIOR_BOOK).sum()
+                         - O.has_odds(prior_fx, PRIOR_BOOK).sum())
     if season_teams:
-        fit, _prior_used = MP.apply_market_prior(fit, fx, season_teams)
+        fit, _prior_used = MP.apply_market_prior(fit, prior_fx, season_teams,
+                                                 book=PRIOR_BOOK)
         prior_info = getattr(fit, "market_prior_info", {})
 
     # KEY-PLAYER AVAILABILITY. Held out this is worth +0.0030 log loss ON TOP of
@@ -380,6 +415,10 @@ def run_snapshot(season=CURRENT_SEASON, as_of=None, n_sims=N_SIMS,
                     "effective_shrink": v["effective_shrink"]}
                 for k, v in prior_info.items()},
             "market_prior_scope": "all teams",
+            # Priced fixtures kicking off later than as_of + horizon, which the
+            # prior was NOT allowed to read. Should be 0 on a live run.
+            "market_prior_odds_horizon_days": PRIOR_ODDS_HORIZON_DAYS,
+            "market_prior_odds_withheld": prior_withheld,
             "availability_gamma": AVAIL.AVAIL_GAMMA,
             "availability": avail_info,
             "outright_offsets": outright_info,
