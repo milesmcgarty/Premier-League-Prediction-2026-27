@@ -54,42 +54,157 @@ def template_path(season):
 
 
 def write_template(teams, season):
-    """Create a CSV for someone to paste decimal odds into."""
+    """Create a CSV for someone to paste decimal odds into.
+
+    `captured` is the date the prices were copied, YYYY-MM-DD, the same on
+    every row. Without it the harness refuses the prices: see capture_status.
+    """
     REFERENCE_DIR.mkdir(parents=True, exist_ok=True)
     p = template_path(season)
     pd.DataFrame({"team": sorted(teams), "title_odds": "", "top4_odds": "",
-                  "releg_odds": ""}).to_csv(p, index=False)
+                  "releg_odds": "", "captured": ""}).to_csv(p, index=False)
     return p
 
 
-def archive(season, as_of=None, source="oddschecker"):
-    """Freeze today's outright prices, dated and immutable.
+# Outright prices go stale quickly: a week of results moves a title market. A
+# forecast refuses prices captured more than this many days before its as_of,
+# and any captured AFTER it (a back-dated run reading newer prices is lookahead).
+MAX_PRICE_AGE_DAYS = 7
+
+
+def _captured_date(d):
+    """(Timestamp, None) from the file's `captured` column, or (None, reason)."""
+    if "captured" not in d.columns:
+        return None, "no `captured` column, so the prices cannot be dated"
+    vals = d["captured"].astype("string").str.strip()
+    if vals.isna().any() or (vals == "").any():
+        return None, "`captured` is blank on some rows"
+    uniq = sorted(vals.unique())
+    if len(uniq) != 1:
+        return None, f"`captured` must be one date on every row, found {uniq}"
+    try:
+        return pd.to_datetime(uniq[0], format="%Y-%m-%d"), None
+    except (ValueError, TypeError):
+        return None, f"`captured` = {uniq[0]!r} is not a YYYY-MM-DD date"
+
+
+def capture_status(d, as_of, max_age_days=MAX_PRICE_AGE_DAYS):
+    """Can the prices in `d` be used for a forecast dated `as_of`?
+
+    WHY THIS EXISTS. The working file is overwritten whenever prices are pasted
+    in, and nothing in it said WHEN -- file mtimes are clone or copy time, not
+    paste time. On 2026-12-07 it still held prices from 2026-09-10, 88 days
+    old. The outright fitter would have forced December's simulation to
+    reproduce September's market (Hull, 9th on 21 points, pushed toward 63.7%
+    relegation) and archive() would have filed them as a December capture. So
+    the date now travels IN the file, as a `captured` column, and is checked
+    here against the forecast date in both directions.
+
+    Pure function of the frame, so it can be tested without touching disk.
+    Returns {"usable", "captured", "age_days", "max_age_days", "reason"}.
+    """
+    st = {"usable": False, "captured": None, "age_days": None,
+          "max_age_days": max_age_days, "reason": None}
+    cap, why = _captured_date(d)
+    if cap is None:
+        st["reason"] = why
+        return st
+    day = pd.Timestamp(as_of).normalize()
+    age = int((day - cap.normalize()).days)
+    st.update(captured=cap.strftime("%Y-%m-%d"), age_days=age)
+    if age < 0:
+        st["reason"] = (f"captured {st['captured']}, AFTER the forecast date "
+                        f"{day.date()}: using them would be lookahead")
+    elif age > max_age_days:
+        st["reason"] = (f"captured {st['captured']}, {age} days before the "
+                        f"forecast date {day.date()} (limit {max_age_days})")
+    else:
+        st["usable"] = True
+    return st
+
+
+def market_view(season, teams, as_of, max_age_days=MAX_PRICE_AGE_DAYS):
+    """The outright prices to apply to a forecast dated `as_of`, and their provenance.
+
+    Returns (prices, status). `prices` is {} unless status["usable"]; status
+    adds `source`, so meta.json can say where the numbers came from and, when
+    none were applied, exactly why.
+    """
+    api = from_odds_api(teams)
+    if api:
+        # Fetched live, so captured is today. Still checked: a back-dated run
+        # must not read today's market.
+        today = pd.Timestamp.now(tz="UTC").tz_localize(None).normalize()
+        st = capture_status(pd.DataFrame({"captured": [today.strftime("%Y-%m-%d")]}),
+                            as_of, max_age_days)
+        st["source"] = "the-odds-api"
+        return (api if st["usable"] else {}), st
+    p = template_path(season)
+    if not p.exists():
+        return {}, {"usable": False, "captured": None, "age_days": None,
+                    "max_age_days": max_age_days, "source": None,
+                    "reason": f"no {p.name}"}
+    st = capture_status(pd.read_csv(p), as_of, max_age_days)
+    try:
+        st["source"] = p.relative_to(ROOT).as_posix()
+    except ValueError:
+        st["source"] = p.as_posix()
+    if not st["usable"]:
+        return {}, st
+    got = load_outrights(season, teams)
+    if not got:
+        st.update(usable=False, reason="no market has 10 or more priced teams")
+    return got, st
+
+
+def archive(season, source="oddschecker"):
+    """Freeze the working file's prices, dated by when they were CAPTURED.
 
     outrights_<season>.csv is a WORKING file: paste new prices into it and the
     old ones are gone. That is fatal for the one comparison this project cannot
     currently make, because scoring the season product against a market requires
     the market's view AS IT WAS, not as it is once the season has resolved.
 
-    Each capture is written to data/outrights/<season>/<date>.csv and never
+    Each capture is written to data/outrights/<season>/<captured>.csv and never
     modified. Nine Augusts of these files is what turns "we have never compared
-    the season product to a bookmaker" into a closed question. It costs one
-    paste a week and nothing else.
+    the season product to a bookmaker" into a closed question.
+
+    The date comes from the file's own `captured` column, NEVER from the run.
+    This used to take the run's as_of, so whatever sat in the working file was
+    filed under the day the harness happened to run: September's prices would
+    have been archived as a 2026-12-07 capture -- the same false record the
+    dry-run guard in harness.py exists to prevent, by a second route. A file
+    that cannot be dated is not archived at all.
     """
     src = template_path(season)
     if not src.exists():
         return None
     d = pd.read_csv(src)
-    if d[["title_odds", "top4_odds", "releg_odds"]].notna().sum().sum() == 0:
+    odds_cols = ["title_odds", "top4_odds", "releg_odds"]
+    if d[odds_cols].notna().sum().sum() == 0:
         return None
-    as_of = pd.Timestamp(as_of or pd.Timestamp.utcnow().normalize())
+    cap, why = _captured_date(d)
+    if cap is None:
+        print(f"  NOTE: outright prices not archived: {why}.")
+        return None
     out = ARCHIVE_DIR / season
     out.mkdir(parents=True, exist_ok=True)
-    path = out / f"{as_of.strftime('%Y-%m-%d')}.csv"
+    path = out / f"{cap.strftime('%Y-%m-%d')}.csv"
     if path.exists():
-        return path                      # never overwrite a capture
+        # Never overwrite a capture. But a DIFFERENT paste carrying the same
+        # date means the archive and this forecast disagree about the market,
+        # and that must not pass silently.
+        old = pd.read_csv(path)
+        cols = ["team"] + odds_cols
+        if not old[cols].reset_index(drop=True).equals(d[cols].reset_index(drop=True)):
+            print(f"WARNING: {path.name} is already archived with DIFFERENT prices.")
+            print("         It was NOT overwritten. This forecast used the working")
+            print("         file's prices, which the archive does not record.")
+        return path
     d = d.copy()
-    d["captured"] = as_of.strftime("%Y-%m-%d")
-    d["source"] = source
+    d["captured"] = cap.strftime("%Y-%m-%d")
+    if "source" not in d.columns:
+        d["source"] = source
     d.to_csv(path, index=False)
     return path
 

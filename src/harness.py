@@ -36,12 +36,38 @@ N_SIMS = 20000
 UPCOMING_DAYS = 10          # how far ahead to publish match probabilities
 
 
-def _git_commit():
+def _git_dirty_src():
+    """Uncommitted paths under src/ (modified, staged or untracked).
+
+    None if git cannot be run. Only src/ counts: data/ changing is the
+    snapshot's own output, not a change to the code that produced it.
+    """
     try:
-        return subprocess.check_output(["git", "rev-parse", "--short", "HEAD"],
+        out = subprocess.check_output(["git", "status", "--porcelain", "--", "src"],
+                                      cwd=ROOT, text=True)
+    except Exception:
+        return None
+    return sorted(line[3:] for line in out.splitlines() if line.strip())
+
+
+def _git_commit():
+    """The commit stamp for a snapshot: HEAD, marked "-dirty" if src/ is not clean.
+
+    HEAD alone names the last COMMIT, not the code that ran. Both snapshots
+    written before this guard carry that defect: 2026-08-24 is stamped 6408d63
+    but was produced with the title-market code only committed later, in
+    5160c15; 2026-09-10 is stamped 54c6ad8 but has summary columns that only
+    arrived in 0ac73a9. A stamp that cannot be checked is marked as such.
+    """
+    try:
+        head = subprocess.check_output(["git", "rev-parse", "--short", "HEAD"],
                                        cwd=ROOT, text=True).strip()
     except Exception:
         return "unknown"
+    dirty = _git_dirty_src()
+    if dirty is None:
+        return head + "-unverified"
+    return head + "-dirty" if dirty else head
 
 
 def _with_xg(m):
@@ -173,22 +199,41 @@ def run_snapshot(season=CURRENT_SEASON, as_of=None, n_sims=N_SIMS,
     # discriminates are used; the rest sit at the bookmaker's price floor
     # (everything past ~2000/1 in a title market) and are left alone.
     outright_info = {}
+    outright_status = {"usable": False, "applied": False}
     try:
-        got = OR.from_odds_api(season_teams) or OR.load_outrights(season, season_teams)
+        # PRICE AGE GUARD. The working file carries a `captured` date, and prices
+        # more than a week older than as_of -- or captured AFTER it -- are
+        # refused. On 2026-12-07 the file still held 88-day-old September prices
+        # and nothing checked: the fit would have dragged December's forecast
+        # back to September's market. See outrights.capture_status.
+        got, outright_status = OR.market_view(season, season_teams, as_of)
+        outright_status["applied"] = False
+        if not got:
+            if outright_status.get("source"):
+                print(f"WARNING: outright prices NOT applied: {outright_status['reason']}.")
+                print(f"         Paste current prices into {outright_status['source']} with a")
+                print("         `captured` column (YYYY-MM-DD, the paste date, every row).")
+                print("         This forecast uses results and match odds only; meta.json")
+                print("         records why under model.outright_market.")
+                print()
+            else:
+                print(f"  NOTE: no outright prices ({outright_status['reason']}).")
         if got:
             # Freeze this week's market view before using it. The working file
             # is overwritten every time new prices are pasted in; the archive is
             # what will eventually allow the season product to be scored against
-            # a bookmaker, which it never has been.
+            # a bookmaker, which it never has been. Filed under the prices' own
+            # `captured` date, never the run date.
             #
             # ONLY on a real run. A dry run (write=False) is used for what-if
             # analysis at back-dated as_of values, and archiving from one writes
             # TODAY's prices under an OLD date -- silently poisoning the very
             # record the market comparison will be scored on. That happened once,
             # on 2026-09-10, and was caught only because two captures de-vigged
-            # to identical probabilities.
-            if write:
-                arch = OR.archive(season, as_of=as_of)
+            # to identical probabilities. Prices from the API are not in the
+            # working file, so archiving that file would record the wrong thing.
+            if write and outright_status["source"] != "the-odds-api":
+                arch = OR.archive(season)
                 if arch:
                     print(f"  archived market view -> {arch.relative_to(ROOT)}")
             # THE FITTING SIMULATOR MUST BE THE PRODUCTION SIMULATOR. Pass the
@@ -205,10 +250,21 @@ def run_snapshot(season=CURRENT_SEASON, as_of=None, n_sims=N_SIMS,
                 merged[t] = (d0[0] + dv, d0[1] + dv)
             fit.adjustments = merged
             outright_info = {t: round(v, 4) for t, v in od.items()}
+            outright_status["applied"] = True
             print(f"  outright market applied to {len(od)} team(s): "
-                  f"{', '.join(sorted(got))}")
+                  f"{', '.join(sorted(got))}  (captured {outright_status['captured']})")
     except Exception as e:
+        outright_status.update(applied=False, error=f"{type(e).__name__}: {e}"[:200])
         print(f"  NOTE: outright odds not applied ({type(e).__name__}: {str(e)[:70]})")
+
+    # STAMP GUARD. A snapshot stamped with HEAD while src/ holds uncommitted
+    # edits names code that did not produce it. Say so now, not after writing.
+    git_dirty = _git_dirty_src()
+    if git_dirty:
+        print(f"WARNING: src/ has uncommitted changes ({', '.join(git_dirty)}).")
+        print("         The snapshot will be stamped -dirty. Commit first if it is")
+        print("         meant to be kept.")
+        print()
 
     sim = S.simulate_season(combined, season, league, n_sims=n_sims,
                             as_of=as_of, fit=fit, seed=seed,
@@ -257,6 +313,7 @@ def run_snapshot(season=CURRENT_SEASON, as_of=None, n_sims=N_SIMS,
             "availability_gamma": AVAIL.AVAIL_GAMMA,
             "availability": avail_info,
             "outright_offsets": outright_info,
+            "outright_market": outright_status,
             "ridge": dc.RIDGE,
             "xg_weight": fit.xg_weight,
             "xg_training_matches": fit.n_xg_matches,
@@ -269,6 +326,7 @@ def run_snapshot(season=CURRENT_SEASON, as_of=None, n_sims=N_SIMS,
             "newcomer_prior": getattr(fit, "prior_source", None),
         },
         "git_commit": _git_commit(),
+        "git_dirty_src": git_dirty,
         "match_prediction_source": "model_only_plus_market_prior_for_promoted",
         "stale_fixtures": int(len(stale)),
     }

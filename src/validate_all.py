@@ -346,6 +346,80 @@ def market_prior_checks(m):
           abs(f.predict("Burnley", "Liverpool")["home_win"] - base) < 1e-12)
 
 
+def snapshot_provenance_checks():
+    """Facts written into an immutable snapshot must be true when written.
+
+    Added 2026-12-07 after three in one day: a meta.json label wrong since
+    August, an archive that dated prices by the run rather than the capture,
+    and a git stamp naming code that did not produce the snapshot.
+    """
+    section("10. SNAPSHOT PROVENANCE: PRICE DATES, ARCHIVE, GIT STAMP")
+    import tempfile
+    from pathlib import Path
+    import outrights as OR
+
+    base = pd.DataFrame({"team": ["A", "B"], "title_odds": [2.0, 3.0],
+                         "top4_odds": [1.2, 1.5], "releg_odds": [50.0, 40.0]})
+    as_of = pd.Timestamp("2026-12-07 15:00")
+
+    def st(captured):
+        d = base.copy()
+        if captured is not None:
+            d["captured"] = captured
+        return OR.capture_status(d, as_of)
+
+    s = st(None)
+    check("undated prices are refused (the September file had no date)",
+          not s["usable"] and "captured" in s["reason"], s["reason"])
+    s = st("2026-09-10")
+    check("88-day-old prices are refused", not s["usable"] and s["age_days"] == 88,
+          s["reason"])
+    s = st("2026-12-07")
+    check("same-day prices are accepted", s["usable"] and s["age_days"] == 0)
+    check("7 days old is accepted, 8 is refused (the boundary)",
+          st("2026-11-30")["usable"] and not st("2026-11-29")["usable"])
+    s = st("2026-12-08")
+    check("prices captured AFTER as_of are refused (lookahead)",
+          not s["usable"] and s["age_days"] == -1, s["reason"])
+    check("mixed, missing, blank or malformed dates are refused",
+          not st(["2026-12-07", "2026-12-06"])["usable"]
+          and not st(["2026-12-07", None])["usable"]
+          and not st(["2026-12-07", ""])["usable"]
+          and not st("07/12/2026")["usable"])
+
+    orig = OR.template_path, OR.ARCHIVE_DIR
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            work = tmp / "outrights_test.csv"
+            OR.template_path = lambda season: work
+            OR.ARCHIVE_DIR = tmp / "archive"
+            d = base.copy()
+            d["captured"] = "2026-11-30"
+            d.to_csv(work, index=False)
+            p = OR.archive("test")
+            check("archive files prices under their CAPTURED date, not the run date",
+                  p is not None and p.name == "2026-11-30.csv",
+                  p.name if p else "None")
+            d2 = d.copy()
+            d2["title_odds"] = [9.0, 9.0]
+            d2.to_csv(work, index=False)
+            p2 = OR.archive("test")
+            kept = pd.read_csv(p)["title_odds"].tolist()
+            check("an archived capture is never overwritten",
+                  p2 == p and kept == [2.0, 3.0], str(kept))
+            base.to_csv(work, index=False)
+            check("an undated working file is not archived", OR.archive("test") is None)
+    finally:
+        OR.template_path, OR.ARCHIVE_DIR = orig
+
+    import harness as H
+    c, dirty = H._git_commit(), H._git_dirty_src()
+    check("git is reachable and the stamp says -dirty exactly when src/ is",
+          dirty is not None and c.endswith("-dirty") == bool(dirty),
+          f"{c}; {len(dirty or [])} uncommitted src/ path(s)")
+
+
 def main():
     quick = "--quick" in sys.argv
     m = load_matches().dropna(subset=["home_goals", "away_goals"])
@@ -363,6 +437,7 @@ def main():
     simulator_checks(m, quick)
     xg_checks(m)
     market_prior_checks(m)
+    snapshot_provenance_checks()
 
     section("SUMMARY")
     passed = sum(1 for _, ok, _ in RESULTS if ok)
