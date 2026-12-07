@@ -70,6 +70,28 @@ def _git_commit():
     return head + "-dirty" if dirty else head
 
 
+def _prediction_source(prior_info, season_teams, avail_info, outright_status):
+    """What the published match probabilities came from, built from what was APPLIED.
+
+    This used to be the constant "model_only_plus_market_prior_for_promoted".
+    It was wrong from 2026-08-24, when the prior went league-wide, and was
+    written into every snapshot beside a market_prior_scope field saying "all
+    teams". A typed constant cannot notice it has gone stale; a value assembled
+    from this run's state cannot be stale. "model_only" means never blended
+    with the match's own price (blend.py: the blend did not beat the market).
+    """
+    parts = ["model_only"]
+    if prior_info:
+        n, of = len(prior_info), len(season_teams)
+        parts.append("market_prior_all_teams" if n == of
+                     else f"market_prior_{n}_of_{of}_teams")
+    if avail_info:
+        parts.append("availability")
+    if outright_status.get("applied"):
+        parts.append("outright_offsets")
+    return "+".join(parts)
+
+
 def _with_xg(m):
     """Attach match-level xG where we have it (Premier League, 2014-15 on).
 
@@ -327,7 +349,8 @@ def run_snapshot(season=CURRENT_SEASON, as_of=None, n_sims=N_SIMS,
         },
         "git_commit": _git_commit(),
         "git_dirty_src": git_dirty,
-        "match_prediction_source": "model_only_plus_market_prior_for_promoted",
+        "match_prediction_source": _prediction_source(
+            prior_info, season_teams, avail_info, outright_status),
         "stale_fixtures": int(len(stale)),
     }
 

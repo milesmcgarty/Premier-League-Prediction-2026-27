@@ -414,6 +414,15 @@ def snapshot_provenance_checks():
         OR.template_path, OR.ARCHIVE_DIR = orig
 
     import harness as H
+    teams = [f"T{i}" for i in range(20)]
+    full = H._prediction_source({t: {} for t in teams}, teams, {"T0": 0.8},
+                                {"applied": True})
+    thin = H._prediction_source({t: {} for t in teams[:3]}, teams, {},
+                                {"applied": False})
+    check("match_prediction_source is built from what was applied, not typed",
+          full == "model_only+market_prior_all_teams+availability+outright_offsets"
+          and thin == "model_only+market_prior_3_of_20_teams", f"{full} | {thin}")
+
     c, dirty = H._git_commit(), H._git_dirty_src()
     check("git is reachable and the stamp says -dirty exactly when src/ is",
           dirty is not None and c.endswith("-dirty") == bool(dirty),
