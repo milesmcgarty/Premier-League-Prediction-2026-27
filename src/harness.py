@@ -92,6 +92,43 @@ def _prediction_source(prior_info, season_teams, avail_info, outright_status):
     return "+".join(parts)
 
 
+MANUAL_NOTES_KIND = ("MANUAL annotation, written by hand for this snapshot. "
+                     "NOT computed or verified by the harness.")
+
+
+def load_manual_notes(path):
+    """Hand-written notes for ONE snapshot: a JSON file {"items": ["...", ...]}.
+
+    Written to meta.json under its own TOP-LEVEL key, `manual_notes`, never
+    inside `model`, and always prefixed by MANUAL_NOTES_KIND: nothing reading
+    the file later should be able to mistake a sentence someone typed for a
+    value the run computed. Used for context the harness cannot know, such as
+    why a snapshot jumped (the 2026-12-07 one followed an 88-day gap).
+    """
+    import pathlib
+    d = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
+    items = d.get("items") if isinstance(d, dict) else None
+    if (not isinstance(items, list) or not items
+            or not all(isinstance(x, str) and x.strip() for x in items)):
+        raise ValueError(f'{path}: expected {{"items": [non-empty strings]}}')
+    return items
+
+
+def _environment():
+    """Interpreter and numerical-library versions, recorded at write time.
+
+    Snapshots before 2026-12-07 did not record them, so when that snapshot was
+    produced on a new machine and stack, the previous one's versions could only
+    be inferred, not read. scipy's optimiser alone moved rho in the fifth
+    decimal place between stacks.
+    """
+    import platform
+    import numpy
+    import scipy
+    return {"python": platform.python_version(), "pandas": pd.__version__,
+            "numpy": numpy.__version__, "scipy": scipy.__version__}
+
+
 def _with_xg(m):
     """Attach match-level xG where we have it (Premier League, 2014-15 on).
 
@@ -130,8 +167,12 @@ def build_history(season=CURRENT_SEASON):
 
 
 def run_snapshot(season=CURRENT_SEASON, as_of=None, n_sims=N_SIMS,
-                 league="Prem", write=True, seed=1):
-    """Fit, predict, simulate and snapshot. The whole weekly job."""
+                 league="Prem", write=True, seed=1, notes=None):
+    """Fit, predict, simulate and snapshot. The whole weekly job.
+
+    `notes`: optional list of hand-written strings (see load_manual_notes),
+    stored as top-level `manual_notes`, explicitly marked as not computed.
+    """
     hist, fx = build_history(season)
     as_of = (pd.Timestamp(as_of) if as_of is not None
              else pd.Timestamp(datetime.now(timezone.utc).replace(tzinfo=None)))
@@ -331,6 +372,13 @@ def run_snapshot(season=CURRENT_SEASON, as_of=None, n_sims=N_SIMS,
             "promoted_teams": promoted,
             "market_prior_shrink": MP.SHRINK,
             "market_prior": {k: round(v["delta"], 4) for k, v in prior_info.items()},
+            # How much evidence each offset stands on. Not recorded before
+            # 2026-12-07, which is why the 09-10 snapshot's one-fixture prior
+            # had to be reconstructed from the fixture table's history.
+            "market_prior_coverage": {
+                k: {"n_fixtures": int(v["n_fixtures"]),
+                    "effective_shrink": v["effective_shrink"]}
+                for k, v in prior_info.items()},
             "market_prior_scope": "all teams",
             "availability_gamma": AVAIL.AVAIL_GAMMA,
             "availability": avail_info,
@@ -352,7 +400,10 @@ def run_snapshot(season=CURRENT_SEASON, as_of=None, n_sims=N_SIMS,
         "match_prediction_source": _prediction_source(
             prior_info, season_teams, avail_info, outright_status),
         "stale_fixtures": int(len(stale)),
+        "environment": _environment(),
     }
+    if notes is not None:
+        meta["manual_notes"] = {"kind": MANUAL_NOTES_KIND, "items": list(notes)}
 
     # Contract check BEFORE anything is written. A snapshot that fails is not
     # written at all: no forecast is better than a quietly malformed one.
@@ -399,8 +450,17 @@ def snapshot_history(season=CURRENT_SEASON, league="Prem", metric="title"):
 if __name__ == "__main__":
     import sys
 
-    as_of = sys.argv[1] if len(sys.argv) > 1 else None
-    out = run_snapshot(as_of=as_of)
+    # py src/harness.py [as_of] [--notes notes.json]
+    args = sys.argv[1:]
+    notes = None
+    if "--notes" in args:
+        i = args.index("--notes")
+        if i + 1 >= len(args):
+            sys.exit("--notes needs a path to a JSON file")
+        notes = load_manual_notes(args[i + 1])
+        del args[i:i + 2]
+    as_of = args[0] if args else None
+    out = run_snapshot(as_of=as_of, notes=notes)
     f, meta = out["forecast"], out["meta"]
 
     print("=" * 78)

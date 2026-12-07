@@ -423,6 +423,27 @@ def snapshot_provenance_checks():
           full == "model_only+market_prior_all_teams+availability+outright_offsets"
           and thin == "model_only+market_prior_3_of_20_teams", f"{full} | {thin}")
 
+    with tempfile.TemporaryDirectory() as tmp:
+        good, bad = Path(tmp) / "good.json", Path(tmp) / "bad.json"
+        good.write_text('{"items": ["one", "two"]}', encoding="utf-8")
+        ok_items = H.load_manual_notes(good) == ["one", "two"]
+        refused = []
+        for body in ['{"items": []}', '{"items": ["ok", ""]}', '{"items": [3]}',
+                     '{"notes": ["x"]}', '["x"]']:
+            bad.write_text(body, encoding="utf-8")
+            try:
+                H.load_manual_notes(bad)
+                refused.append(False)
+            except ValueError:
+                refused.append(True)
+    check("manual notes load only as a non-empty list of non-empty strings",
+          ok_items and all(refused), str(refused))
+    import numpy, scipy
+    env = H._environment()
+    check("environment records the versions actually running",
+          env["pandas"] == pd.__version__ and env["numpy"] == numpy.__version__
+          and env["scipy"] == scipy.__version__, str(env))
+
     c, dirty = H._git_commit(), H._git_dirty_src()
     check("git is reachable and the stamp says -dirty exactly when src/ is",
           dirty is not None and c.endswith("-dirty") == bool(dirty),
