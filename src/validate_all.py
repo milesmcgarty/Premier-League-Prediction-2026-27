@@ -63,8 +63,10 @@ def data_integrity(m):
     check("26 seasons, both leagues",
           m.season.nunique() == 26 and set(m.league) == {"Prem", "Champ"})
 
-    # season codes must stay strings, or "0001" becomes int 1
-    check("season codes are strings", m.season.dtype == object
+    # season codes must stay strings, or "0001" becomes int 1. Test for a string
+    # dtype, not `== object`: pandas 2 gives object, pandas 3 gives StringDtype,
+    # and only the integer failure is what this check exists to catch.
+    check("season codes are strings", pd.api.types.is_string_dtype(m.season)
           and "0001" in set(m.season))
 
 
