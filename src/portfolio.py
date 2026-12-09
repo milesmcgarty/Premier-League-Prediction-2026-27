@@ -88,15 +88,16 @@ LAYERS = [
     ("cut", "Squad market value",
      "Newcastle lost most of their key players over one summer and the model "
      "could not see it. Squad value should have caught that.",
-     "Correlates +0.762 with final points on its own, but once the market "
-     "prior is applied it makes match prediction WORSE (0.9790 to 0.9797). "
-     "Bookmakers already price squad quality."),
+     "Strongly related to final points on its own, but once the market prior "
+     "is applied it made match prediction slightly worse: bookmakers already "
+     "price squad quality. The figures are being re-derived, because the code "
+     "that produced them was never committed."),
     ("cut", "Squad value CHANGE, the sharper version",
      "A club that was strong and just got weaker is precisely what the level "
      "cannot capture.",
-     "No signal whatsoever across 208 club-seasons: r = -0.008, p = 0.91. "
-     "Transfermarkt valuations are partly reactive, following results rather "
-     "than leading them."),
+     "No signal found. Transfermarkt valuations are partly reactive, following "
+     "results rather than leading them. The figures are being re-derived, "
+     "because the code that produced them was never committed."),
     ("cut", "Weighting the current season more heavily",
      "Four gameweeks in, the season in progress is only 3.3% of the fitting "
      "weight. Weighting it up should help.",
