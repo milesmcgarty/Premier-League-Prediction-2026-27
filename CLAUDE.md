@@ -1042,6 +1042,13 @@ session is the reason for recording it.
    per-season numbers before commit. It is true of goals-only and +xG; it is
    false of the model with the prior (below).
 
+**And the records were not actually immutable.** The snapshot write used
+`mkdir(exist_ok=True)`, so a same-day re-run silently replaced a snapshot,
+committed or not. Since 2026-12-09 `harness._guard_snapshot_dir` refuses any
+occupied date folder before doing any work; `--overwrite` is the deliberate
+exception, warned and recorded in `replaces` (validate_all §13). An accidental
+overwrite is impossible; a deliberate one leaves a trace.
+
 **The rule, extending decision 9 of the catch-up:** every meta.json field is
 either verified at write time or explicitly marked unverified, and every
 published figure is reproducible from committed code on a set the page names.
@@ -1121,6 +1128,14 @@ git add data/ && git commit     # the snapshot history IS the deliverable
 
 Heed the staleness warning: if it reports fixtures past kick-off with no result,
 the feed has not updated and those matches are being simulated rather than counted.
+
+A second run on a date that already has a snapshot is REFUSED before any work
+(exit 1, nothing written). To replace one deliberately — prices turned out
+wrong and it is not yet published — add `--overwrite`: a loud warning, the old
+files deleted, and the new meta.json records what it replaced under `replaces`
+(old commit, generation time, file list, whether it was committed). The
+outright archive still never overwrites a capture: if the wrong prices were
+already archived under the same date, that file has to be dealt with by hand.
 
 **Next substantive work — Phase 8, promoted-team ratings from transfer data.**
 Everything points at it:

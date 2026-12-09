@@ -511,12 +511,17 @@ py src\figures.py              # refresh the charts AND the table above
 git add data\ && git commit    # the snapshot history IS the deliverable
 ```
 
+Snapshots are immutable: a second run on the same date is refused before it does
+anything. `--overwrite` replaces one deliberately, with a loud warning, and the new
+`meta.json` records what it replaced.
+
 **Validation suites:**
 
 ```powershell
 py src\season_backtest.py      # title / top-four / relegation, held out
 py src\checkpoint_backtest.py  # does the weekly re-run help? (~11 min)
-py src\validate_all.py         # 54 assertions across the whole pipeline
+py src\score_layers.py         # each model layer vs the bookmakers, per season
+py src\validate_all.py         # every check across the whole pipeline
 ```
 
 ### The two generated pages

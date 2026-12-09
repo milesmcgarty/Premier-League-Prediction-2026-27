@@ -184,6 +184,84 @@ def _previous_snapshot(season, as_of, snapshot_dir=None):
     return {"date": prev.strftime("%Y-%m-%d"), "days_since": int((day - prev).days)}
 
 
+class SnapshotExists(RuntimeError):
+    """A snapshot is already written for this date, and --overwrite was not given."""
+
+
+def _tracked_files(d):
+    """Files under d that git tracks, or None if git cannot be run."""
+    try:
+        out = subprocess.check_output(["git", "ls-files", "--", str(d)],
+                                      cwd=ROOT, text=True, stderr=subprocess.DEVNULL)
+    except Exception:
+        return None
+    return [line for line in out.splitlines() if line.strip()]
+
+
+def _guard_snapshot_dir(d, overwrite=False):
+    """Refuse to write into a date folder that already holds a snapshot.
+
+    Snapshots are the record of what the model believed at the time, so they
+    are meant to be immutable. Until 2026-12-09 nothing enforced it: the write
+    used mkdir(exist_ok=True), so a second run on the same day silently
+    replaced the first, committed or not.
+
+    An ACCIDENTAL overwrite is now impossible: any file already in the folder
+    stops the run before it does any work or touches the outright archive. A
+    DELIBERATE one is allowed (prices turned out wrong and the snapshot is
+    being replaced before it is published), with `overwrite=True`, a loud
+    warning, and a record of what was replaced in the new meta.json.
+
+    Never deletes anything itself. Returns None for an empty folder, or with
+    overwrite=True the `replaces` record for meta.json.
+    """
+    existing = sorted(p.name for p in d.iterdir() if p.is_file()) if d.exists() else []
+    if not existing:
+        return None
+    tracked = _tracked_files(d)
+    committed = None if tracked is None else bool(tracked)
+    old = {}
+    if (d / "meta.json").exists():
+        try:
+            old = json.loads((d / "meta.json").read_text(encoding="utf-8"))
+        except ValueError:
+            old = {}
+    try:
+        where = d.relative_to(ROOT)
+    except ValueError:
+        where = d
+    state = {True: "COMMITTED to git, so part of the published record",
+             False: "not yet committed",
+             None: "of unknown git status (git could not be run)"}[committed]
+    if not overwrite:
+        raise SnapshotExists(
+            f"{where} already holds a snapshot ({len(existing)} files, {state}). "
+            "Nothing was written. To replace it deliberately, re-run with --overwrite.")
+    bar = "!" * 78
+    print(bar)
+    print(f"!!  OVERWRITING {where}")
+    print(f"!!  It holds a snapshot generated {old.get('generated_utc', '?')} "
+          f"by {old.get('git_commit', '?')}, {state}.")
+    print("!!  Its files will be deleted and replaced. The new meta.json records")
+    print("!!  what it replaced, under `replaces`.")
+    print("!!  " + ("The old version survives only in git history." if committed
+                    else "The old version was never committed: it will be GONE."))
+    print(bar)
+    return {"previous_as_of": old.get("as_of"),
+            "previous_generated_utc": old.get("generated_utc"),
+            "previous_git_commit": old.get("git_commit"),
+            "previous_was_committed": committed,
+            "previous_files": existing}
+
+
+def _clear_for_replacement(d, replaces):
+    """Delete the files the guard recorded, so nothing from the replaced
+    snapshot survives beside the new one (a stale match_predictions file, say,
+    in a week with no upcoming fixtures). Only those files, only on overwrite."""
+    for name in replaces["previous_files"]:
+        (d / name).unlink(missing_ok=True)
+
+
 def _with_xg(m):
     """Attach match-level xG where we have it (Premier League, 2014-15 on).
 
@@ -222,7 +300,8 @@ def build_history(season=CURRENT_SEASON):
 
 
 def run_snapshot(season=CURRENT_SEASON, as_of=None, n_sims=N_SIMS,
-                 league="Prem", write=True, seed=1, notes=None, use_outrights=True):
+                 league="Prem", write=True, seed=1, notes=None, use_outrights=True,
+                 overwrite=False):
     """Fit, predict, simulate and snapshot. The whole weekly job.
 
     `notes`: optional list of hand-written strings (see load_manual_notes),
@@ -230,10 +309,17 @@ def run_snapshot(season=CURRENT_SEASON, as_of=None, n_sims=N_SIMS,
     `use_outrights=False` (CLI --no-outrights): outright prices are still
     checked and archived, but not fitted. meta.json records that the flag did
     it, so the snapshot never gives a false reason such as missing prices.
+    `overwrite=True` (CLI --overwrite): replace a snapshot already written for
+    this date. Without it, a real run into an occupied folder stops before
+    doing anything (see _guard_snapshot_dir).
     """
-    hist, fx = build_history(season)
     as_of = (pd.Timestamp(as_of) if as_of is not None
              else pd.Timestamp(datetime.now(timezone.utc).replace(tzinfo=None)))
+    # FIRST, before any work and before the outright archive is touched: a run
+    # that is going to be refused must leave nothing behind.
+    snap_dir = SNAPSHOT_DIR / season / as_of.strftime("%Y-%m-%d")
+    replaces = _guard_snapshot_dir(snap_dir, overwrite) if write else None
+    hist, fx = build_history(season)
 
     done = played_matches(fx)
     done = done[done["date"] < as_of]
@@ -483,6 +569,8 @@ def run_snapshot(season=CURRENT_SEASON, as_of=None, n_sims=N_SIMS,
     }
     if notes is not None:
         meta["manual_notes"] = {"kind": MANUAL_NOTES_KIND, "items": list(notes)}
+    if replaces is not None:
+        meta["replaces"] = replaces
 
     # Contract check BEFORE anything is written. A snapshot that fails is not
     # written at all: no forecast is better than a quietly malformed one.
@@ -491,7 +579,13 @@ def run_snapshot(season=CURRENT_SEASON, as_of=None, n_sims=N_SIMS,
         contracts.check_match_predictions(upcoming)
 
     if write:
-        d = SNAPSHOT_DIR / season / as_of.strftime("%Y-%m-%d")
+        d = snap_dir
+        # Re-checked at the moment of writing: a second run started on the same
+        # day may have finished while this one was simulating.
+        if replaces is None:
+            _guard_snapshot_dir(d, overwrite=False)
+        else:
+            _clear_for_replacement(d, replaces)
         d.mkdir(parents=True, exist_ok=True)
         forecast.to_csv(d / ("season_forecast_" + league + ".csv"), index=False)
         S.position_matrix(sim).to_csv(d / ("position_matrix_" + league + ".csv"))
@@ -529,10 +623,11 @@ def snapshot_history(season=CURRENT_SEASON, league="Prem", metric="title"):
 if __name__ == "__main__":
     import sys
 
-    # py src/harness.py [as_of] [--notes notes.json] [--no-outrights]
+    # py src/harness.py [as_of] [--notes notes.json] [--no-outrights] [--overwrite]
     args = sys.argv[1:]
     use_outrights = "--no-outrights" not in args
-    args = [a for a in args if a != "--no-outrights"]
+    overwrite = "--overwrite" in args
+    args = [a for a in args if a not in ("--no-outrights", "--overwrite")]
     notes = None
     if "--notes" in args:
         i = args.index("--notes")
@@ -541,7 +636,11 @@ if __name__ == "__main__":
         notes = load_manual_notes(args[i + 1])
         del args[i:i + 2]
     as_of = args[0] if args else None
-    out = run_snapshot(as_of=as_of, notes=notes, use_outrights=use_outrights)
+    try:
+        out = run_snapshot(as_of=as_of, notes=notes, use_outrights=use_outrights,
+                           overwrite=overwrite)
+    except SnapshotExists as e:
+        sys.exit(f"REFUSED: {e}")
     f, meta = out["forecast"], out["meta"]
 
     print("=" * 78)

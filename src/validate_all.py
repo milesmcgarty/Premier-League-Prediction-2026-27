@@ -557,6 +557,95 @@ def published_figures_checks():
           "can be measured", len(c) == 7 and (c > 0).all(), f"{int((c <= 0).sum())}/{len(c)} beat it")
 
 
+def overwrite_guard_checks():
+    """A snapshot folder cannot be overwritten by accident, only on purpose.
+
+    Nothing here can damage a real snapshot: the committed one is only ever
+    handed to the guard (which never deletes) and is hashed before and after,
+    and the end-to-end run points the harness at a temporary folder.
+    """
+    section("13. SNAPSHOT OVERWRITE GUARD")
+    import contextlib
+    import hashlib
+    import io
+    import json
+    import tempfile
+    from pathlib import Path
+
+    import harness as H
+
+    def digest(d):
+        return {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
+                for p in sorted(d.iterdir()) if p.is_file()}
+
+    def refuses(d, **kw):
+        try:
+            H._guard_snapshot_dir(d, **kw)
+        except H.SnapshotExists as e:
+            return str(e)
+        return None
+
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        check("an empty or absent date folder is allowed",
+              H._guard_snapshot_dir(root / "2026-12-13") is None
+              and H._guard_snapshot_dir(root) is None)
+
+        occ = root / "2026-12-12"
+        occ.mkdir()
+        (occ / "meta.json").write_text(json.dumps(
+            {"as_of": "2026-12-12T15:00:00", "generated_utc": "x", "git_commit": "abc1234"}))
+        (occ / "season_forecast_Prem.csv").write_text("team\n")
+        before = digest(occ)
+        msg = refuses(occ)
+        check("an occupied folder is refused, and nothing in it changes",
+              msg is not None and "Nothing was written" in msg and digest(occ) == before,
+              (msg or "NOT refused")[:90])
+
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rec = H._guard_snapshot_dir(occ, overwrite=True)
+        check("--overwrite is allowed, warns loudly, and the guard itself deletes nothing",
+              rec is not None and "OVERWRITING" in buf.getvalue() and digest(occ) == before
+              and rec["previous_git_commit"] == "abc1234"
+              and rec["previous_files"] == sorted(before),
+              f"replaces={rec}")
+        (occ / "unrelated.txt").write_text("kept")
+        H._clear_for_replacement(occ, rec)
+        check("replacement clears exactly the replaced snapshot's files",
+              sorted(p.name for p in occ.iterdir()) == ["unrelated.txt"])
+
+        # End to end: a real run into an occupied folder stops before any work.
+        occ2 = root / "2627" / "2026-12-12"
+        occ2.mkdir(parents=True)
+        (occ2 / "meta.json").write_text("{}")
+        saved, H.SNAPSHOT_DIR = H.SNAPSHOT_DIR, root
+        try:
+            try:
+                H.run_snapshot(season="2627", as_of="2026-12-12T15:00:00", write=True)
+                stopped = False
+            except H.SnapshotExists:
+                stopped = True
+        finally:
+            H.SNAPSHOT_DIR = saved
+        check("run_snapshot refuses an occupied date before doing anything",
+              stopped and sorted(p.name for p in occ2.iterdir()) == ["meta.json"])
+
+    real = H.SNAPSHOT_DIR / "2627" / "2026-12-09"
+    if real.exists():
+        before = digest(real)
+        msg = refuses(real)
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rec = H._guard_snapshot_dir(real, overwrite=True)
+        check("the committed 2026-12-09 snapshot is refused as COMMITTED",
+              msg is not None and "COMMITTED" in msg, (msg or "NOT refused")[:90])
+        check("an override on it records the commit it replaces, and touches nothing",
+              rec["previous_was_committed"] is True
+              and rec["previous_git_commit"] == "85b9609" and digest(real) == before,
+              f"{rec['previous_git_commit']}, committed={rec['previous_was_committed']}")
+
+
 def main():
     quick = "--quick" in sys.argv
     m = load_matches().dropna(subset=["home_goals", "away_goals"])
@@ -577,6 +666,7 @@ def main():
     snapshot_provenance_checks()
     odds_fill_checks()
     published_figures_checks()
+    overwrite_guard_checks()
 
     section("SUMMARY")
     passed = sum(1 for _, ok, _ in RESULTS if ok)
