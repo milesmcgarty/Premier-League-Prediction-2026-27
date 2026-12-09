@@ -9,226 +9,226 @@ date,gameweek,home_team,away_team,league,season,home_goals,away_goals,finished,B
 2026-08-23 13:00:00,1,Manchester City,Bournemouth,Prem,2627,2.0,1.0,True,1.48,4.5,6.25,1.45,4.72,5.93
 2026-08-23 15:30:00,1,Newcastle United,Liverpool,Prem,2627,2.0,2.0,True,4.0,3.8,1.9,3.57,3.85,1.92
 2026-08-24 19:00:00,1,Fulham,Chelsea,Prem,2627,2.0,3.0,True,3.6,3.8,1.9,3.66,3.76,1.89
-2026-08-28 19:00:00,2,Crystal Palace,Manchester City,Prem,2627,1.0,4.0,True,,,,,,
-2026-08-29 11:30:00,2,Liverpool,Nottingham Forest,Prem,2627,2.0,2.0,True,,,,,,
-2026-08-29 14:00:00,2,Bournemouth,Everton,Prem,2627,1.0,1.0,True,,,,,,
-2026-08-29 14:00:00,2,Coventry City,Hull City,Prem,2627,0.0,1.0,True,,,,,,
-2026-08-29 16:30:00,2,Tottenham Hotspur,Newcastle United,Prem,2627,0.0,2.0,True,,,,,,
-2026-08-30 13:00:00,2,Chelsea,Brighton,Prem,2627,4.0,3.0,True,,,,,,
-2026-08-30 13:00:00,2,Leeds United,Brentford,Prem,2627,1.0,1.0,True,,,,,,
-2026-08-30 13:00:00,2,Sunderland,Fulham,Prem,2627,1.0,0.0,True,,,,,,
-2026-08-30 15:30:00,2,Manchester United,Ipswich Town,Prem,2627,5.0,2.0,True,,,,,,
-2026-08-31 19:00:00,2,Aston Villa,Arsenal,Prem,2627,0.0,1.0,True,,,,,,
-2026-09-04 19:00:00,3,Ipswich Town,Liverpool,Prem,2627,0.0,2.0,True,,,,,,
-2026-09-05 11:30:00,3,Newcastle United,Bournemouth,Prem,2627,2.0,2.0,True,,,,,,
-2026-09-05 14:00:00,3,Brentford,Sunderland,Prem,2627,1.0,1.0,True,,,,,,
-2026-09-05 14:00:00,3,Brighton,Leeds United,Prem,2627,1.0,1.0,True,,,,,,
-2026-09-05 14:00:00,3,Fulham,Crystal Palace,Prem,2627,2.0,3.0,True,,,,,,
-2026-09-05 14:00:00,3,Manchester City,Coventry City,Prem,2627,1.0,0.0,True,,,,,,
-2026-09-05 14:00:00,3,Nottingham Forest,Tottenham Hotspur,Prem,2627,0.0,0.0,True,,,,,,
-2026-09-05 16:30:00,3,Hull City,Aston Villa,Prem,2627,0.0,0.0,True,,,,,,
-2026-09-06 13:00:00,3,Everton,Manchester United,Prem,2627,2.0,2.0,True,,,,,,
-2026-09-06 15:30:00,3,Arsenal,Chelsea,Prem,2627,2.0,1.0,True,,,,,,
-2026-09-12 14:00:00,4,Aston Villa,Nottingham Forest,Prem,2627,,,False,,,,,,
-2026-09-12 14:00:00,4,Bournemouth,Brentford,Prem,2627,,,False,,,,,,
-2026-09-12 14:00:00,4,Chelsea,Hull City,Prem,2627,,,False,,,,,,
-2026-09-12 14:00:00,4,Crystal Palace,Ipswich Town,Prem,2627,,,False,,,,,,
-2026-09-12 14:00:00,4,Liverpool,Fulham,Prem,2627,,,False,,,,,,
-2026-09-12 16:30:00,4,Tottenham Hotspur,Everton,Prem,2627,,,False,,,,,,
-2026-09-12 19:00:00,4,Sunderland,Arsenal,Prem,2627,,,False,,,,,,
-2026-09-13 13:00:00,4,Coventry City,Brighton,Prem,2627,,,False,,,,,,
-2026-09-13 15:30:00,4,Manchester United,Manchester City,Prem,2627,,,False,,,,,,
-2026-09-14 19:00:00,4,Leeds United,Newcastle United,Prem,2627,,,False,,,,,,
-2026-09-18 19:00:00,5,Brentford,Chelsea,Prem,2627,,,False,,,,,,
-2026-09-19 11:30:00,5,Tottenham Hotspur,Aston Villa,Prem,2627,,,False,,,,,,
-2026-09-19 14:00:00,5,Brighton,Arsenal,Prem,2627,,,False,,,,,,
-2026-09-19 14:00:00,5,Everton,Ipswich Town,Prem,2627,,,False,,,,,,
-2026-09-19 14:00:00,5,Newcastle United,Hull City,Prem,2627,,,False,,,,,,
-2026-09-19 16:30:00,5,Nottingham Forest,Coventry City,Prem,2627,,,False,,,,,,
-2026-09-20 13:00:00,5,Bournemouth,Liverpool,Prem,2627,,,False,,,,,,
-2026-09-20 13:00:00,5,Leeds United,Crystal Palace,Prem,2627,,,False,,,,,,
-2026-09-20 13:00:00,5,Manchester City,Sunderland,Prem,2627,,,False,,,,,,
-2026-09-20 15:30:00,5,Fulham,Manchester United,Prem,2627,,,False,,,,,,
-2026-10-10 11:30:00,6,Arsenal,Leeds United,Prem,2627,,,False,,,,,,
-2026-10-10 14:00:00,6,Aston Villa,Brentford,Prem,2627,,,False,,,,,,
-2026-10-10 14:00:00,6,Chelsea,Bournemouth,Prem,2627,,,False,,,,,,
-2026-10-10 14:00:00,6,Ipswich Town,Fulham,Prem,2627,,,False,,,,,,
-2026-10-10 14:00:00,6,Sunderland,Brighton,Prem,2627,,,False,,,,,,
-2026-10-10 16:30:00,6,Manchester United,Tottenham Hotspur,Prem,2627,,,False,,,,,,
-2026-10-11 13:00:00,6,Crystal Palace,Nottingham Forest,Prem,2627,,,False,,,,,,
-2026-10-11 13:00:00,6,Hull City,Everton,Prem,2627,,,False,,,,,,
-2026-10-11 15:30:00,6,Liverpool,Manchester City,Prem,2627,,,False,,,,,,
-2026-10-12 19:00:00,6,Coventry City,Newcastle United,Prem,2627,,,False,,,,,,
-2026-10-17 11:30:00,7,Everton,Chelsea,Prem,2627,,,False,,,,,,
-2026-10-17 14:00:00,7,Brentford,Liverpool,Prem,2627,,,False,,,,,,
-2026-10-17 14:00:00,7,Fulham,Hull City,Prem,2627,,,False,,,,,,
-2026-10-17 14:00:00,7,Manchester City,Ipswich Town,Prem,2627,,,False,,,,,,
-2026-10-17 16:30:00,7,Newcastle United,Aston Villa,Prem,2627,,,False,,,,,,
-2026-10-18 13:00:00,7,Bournemouth,Sunderland,Prem,2627,,,False,,,,,,
-2026-10-18 13:00:00,7,Brighton,Crystal Palace,Prem,2627,,,False,,,,,,
-2026-10-18 13:00:00,7,Leeds United,Manchester United,Prem,2627,,,False,,,,,,
-2026-10-18 15:30:00,7,Nottingham Forest,Arsenal,Prem,2627,,,False,,,,,,
-2026-10-19 19:00:00,7,Tottenham Hotspur,Coventry City,Prem,2627,,,False,,,,,,
-2026-10-23 19:00:00,8,Ipswich Town,Nottingham Forest,Prem,2627,,,False,,,,,,
-2026-10-24 11:30:00,8,Aston Villa,Manchester City,Prem,2627,,,False,,,,,,
-2026-10-24 14:00:00,8,Arsenal,Everton,Prem,2627,,,False,,,,,,
-2026-10-24 14:00:00,8,Coventry City,Fulham,Prem,2627,,,False,,,,,,
-2026-10-24 16:30:00,8,Chelsea,Tottenham Hotspur,Prem,2627,,,False,,,,,,
-2026-10-25 14:00:00,8,Crystal Palace,Newcastle United,Prem,2627,,,False,,,,,,
-2026-10-25 14:00:00,8,Hull City,Brentford,Prem,2627,,,False,,,,,,
-2026-10-25 14:00:00,8,Liverpool,Brighton,Prem,2627,,,False,,,,,,
-2026-10-25 14:00:00,8,Manchester United,Bournemouth,Prem,2627,,,False,,,,,,
-2026-10-25 16:30:00,8,Sunderland,Leeds United,Prem,2627,,,False,,,,,,
-2026-10-31 12:30:00,9,Chelsea,Manchester United,Prem,2627,,,False,,,,,,
-2026-10-31 15:00:00,9,Bournemouth,Leeds United,Prem,2627,,,False,,,,,,
-2026-10-31 15:00:00,9,Brentford,Nottingham Forest,Prem,2627,,,False,,,,,,
-2026-10-31 15:00:00,9,Coventry City,Sunderland,Prem,2627,,,False,,,,,,
-2026-10-31 15:00:00,9,Hull City,Ipswich Town,Prem,2627,,,False,,,,,,
-2026-10-31 15:00:00,9,Manchester City,Brighton,Prem,2627,,,False,,,,,,
-2026-10-31 17:30:00,9,Tottenham Hotspur,Crystal Palace,Prem,2627,,,False,,,,,,
-2026-10-31 20:00:00,9,Aston Villa,Fulham,Prem,2627,,,False,,,,,,
-2026-11-01 16:30:00,9,Liverpool,Arsenal,Prem,2627,,,False,,,,,,
-2026-11-02 20:00:00,9,Newcastle United,Everton,Prem,2627,,,False,,,,,,
-2026-11-07 15:00:00,10,Arsenal,Hull City,Prem,2627,,,False,,,,,,
-2026-11-07 15:00:00,10,Brighton,Brentford,Prem,2627,,,False,,,,,,
-2026-11-07 15:00:00,10,Crystal Palace,Liverpool,Prem,2627,,,False,,,,,,
-2026-11-07 15:00:00,10,Everton,Coventry City,Prem,2627,,,False,,,,,,
-2026-11-07 15:00:00,10,Fulham,Newcastle United,Prem,2627,,,False,,,,,,
-2026-11-07 15:00:00,10,Ipswich Town,Bournemouth,Prem,2627,,,False,,,,,,
-2026-11-07 15:00:00,10,Leeds United,Tottenham Hotspur,Prem,2627,,,False,,,,,,
-2026-11-07 15:00:00,10,Manchester United,Aston Villa,Prem,2627,,,False,,,,,,
-2026-11-07 15:00:00,10,Nottingham Forest,Manchester City,Prem,2627,,,False,,,,,,
-2026-11-07 15:00:00,10,Sunderland,Chelsea,Prem,2627,,,False,,,,,,
-2026-11-21 15:00:00,11,Aston Villa,Sunderland,Prem,2627,,,False,,,,,,
-2026-11-21 15:00:00,11,Bournemouth,Nottingham Forest,Prem,2627,,,False,,,,,,
-2026-11-21 15:00:00,11,Brentford,Everton,Prem,2627,,,False,,,,,,
-2026-11-21 15:00:00,11,Chelsea,Leeds United,Prem,2627,,,False,,,,,,
-2026-11-21 15:00:00,11,Coventry City,Crystal Palace,Prem,2627,,,False,,,,,,
-2026-11-21 15:00:00,11,Hull City,Brighton,Prem,2627,,,False,,,,,,
-2026-11-21 15:00:00,11,Liverpool,Manchester United,Prem,2627,,,False,,,,,,
-2026-11-21 15:00:00,11,Manchester City,Fulham,Prem,2627,,,False,,,,,,
-2026-11-21 15:00:00,11,Newcastle United,Arsenal,Prem,2627,,,False,,,,,,
-2026-11-21 15:00:00,11,Tottenham Hotspur,Ipswich Town,Prem,2627,,,False,,,,,,
-2026-11-28 15:00:00,12,Arsenal,Manchester City,Prem,2627,,,False,,,,,,
-2026-11-28 15:00:00,12,Brighton,Newcastle United,Prem,2627,,,False,,,,,,
-2026-11-28 15:00:00,12,Crystal Palace,Hull City,Prem,2627,,,False,,,,,,
-2026-11-28 15:00:00,12,Everton,Liverpool,Prem,2627,,,False,,,,,,
-2026-11-28 15:00:00,12,Fulham,Bournemouth,Prem,2627,,,False,,,,,,
-2026-11-28 15:00:00,12,Ipswich Town,Aston Villa,Prem,2627,,,False,,,,,,
-2026-11-28 15:00:00,12,Leeds United,Coventry City,Prem,2627,,,False,,,,,,
-2026-11-28 15:00:00,12,Manchester United,Brentford,Prem,2627,,,False,,,,,,
-2026-11-28 15:00:00,12,Nottingham Forest,Chelsea,Prem,2627,,,False,,,,,,
-2026-11-28 15:00:00,12,Sunderland,Tottenham Hotspur,Prem,2627,,,False,,,,,,
-2026-12-02 20:00:00,13,Aston Villa,Everton,Prem,2627,,,False,,,,,,
-2026-12-02 20:00:00,13,Bournemouth,Brighton,Prem,2627,,,False,,,,,,
-2026-12-02 20:00:00,13,Brentford,Arsenal,Prem,2627,,,False,,,,,,
-2026-12-02 20:00:00,13,Chelsea,Crystal Palace,Prem,2627,,,False,,,,,,
-2026-12-02 20:00:00,13,Coventry City,Ipswich Town,Prem,2627,,,False,,,,,,
-2026-12-02 20:00:00,13,Hull City,Nottingham Forest,Prem,2627,,,False,,,,,,
-2026-12-02 20:00:00,13,Liverpool,Sunderland,Prem,2627,,,False,,,,,,
-2026-12-02 20:00:00,13,Manchester City,Leeds United,Prem,2627,,,False,,,,,,
-2026-12-02 20:00:00,13,Newcastle United,Manchester United,Prem,2627,,,False,,,,,,
-2026-12-02 20:00:00,13,Tottenham Hotspur,Fulham,Prem,2627,,,False,,,,,,
-2026-12-05 15:00:00,14,Aston Villa,Crystal Palace,Prem,2627,,,False,,,,,,
-2026-12-05 15:00:00,14,Bournemouth,Hull City,Prem,2627,,,False,,,,,,
-2026-12-05 15:00:00,14,Brentford,Manchester City,Prem,2627,,,False,,,,,,
-2026-12-05 15:00:00,14,Chelsea,Liverpool,Prem,2627,,,False,,,,,,
-2026-12-05 15:00:00,14,Everton,Fulham,Prem,2627,,,False,,,,,,
-2026-12-05 15:00:00,14,Leeds United,Ipswich Town,Prem,2627,,,False,,,,,,
-2026-12-05 15:00:00,14,Manchester United,Coventry City,Prem,2627,,,False,,,,,,
-2026-12-05 15:00:00,14,Newcastle United,Sunderland,Prem,2627,,,False,,,,,,
-2026-12-05 15:00:00,14,Nottingham Forest,Brighton,Prem,2627,,,False,,,,,,
-2026-12-05 15:00:00,14,Tottenham Hotspur,Arsenal,Prem,2627,,,False,,,,,,
-2026-12-12 15:00:00,15,Arsenal,Bournemouth,Prem,2627,,,False,,,,,,
-2026-12-12 15:00:00,15,Brighton,Everton,Prem,2627,,,False,,,,,,
-2026-12-12 15:00:00,15,Coventry City,Aston Villa,Prem,2627,,,False,,,,,,
-2026-12-12 15:00:00,15,Crystal Palace,Manchester United,Prem,2627,,,False,,,,,,
+2026-08-28 19:00:00,2,Crystal Palace,Manchester City,Prem,2627,1.0,4.0,True,5.0,3.9,1.67,4.83,3.95,1.67
+2026-08-29 11:30:00,2,Liverpool,Nottingham Forest,Prem,2627,2.0,2.0,True,1.5,4.5,5.75,1.57,4.39,5.53
+2026-08-29 14:00:00,2,Bournemouth,Everton,Prem,2627,1.0,1.0,True,2.05,3.5,3.6,2.1,3.5,3.41
+2026-08-29 14:00:00,2,Coventry City,Hull City,Prem,2627,0.0,1.0,True,1.9,3.5,4.2,1.87,3.53,4.19
+2026-08-29 16:30:00,2,Tottenham Hotspur,Newcastle United,Prem,2627,0.0,2.0,True,2.25,3.75,2.9,2.25,3.65,2.88
+2026-08-30 13:00:00,2,Chelsea,Brighton,Prem,2627,4.0,3.0,True,1.83,4.0,4.0,1.82,3.85,3.93
+2026-08-30 13:00:00,2,Leeds United,Brentford,Prem,2627,1.0,1.0,True,2.6,3.3,2.7,2.58,3.36,2.67
+2026-08-30 13:00:00,2,Sunderland,Fulham,Prem,2627,1.0,0.0,True,2.4,3.2,3.1,2.39,3.24,2.96
+2026-08-30 15:30:00,2,Manchester United,Ipswich Town,Prem,2627,5.0,2.0,True,1.42,5.0,7.0,1.4,4.82,6.94
+2026-08-31 19:00:00,2,Aston Villa,Arsenal,Prem,2627,0.0,1.0,True,6.0,4.1,1.53,5.99,4.11,1.52
+2026-09-04 19:00:00,3,Ipswich Town,Liverpool,Prem,2627,0.0,2.0,True,5.25,4.75,1.5,5.48,4.8,1.5
+2026-09-05 11:30:00,3,Newcastle United,Bournemouth,Prem,2627,2.0,2.0,True,2.1,3.6,3.3,2.1,3.64,3.19
+2026-09-05 14:00:00,3,Brentford,Sunderland,Prem,2627,1.0,1.0,True,1.62,3.9,5.5,1.62,3.9,5.29
+2026-09-05 14:00:00,3,Brighton,Leeds United,Prem,2627,1.0,1.0,True,1.95,3.5,3.9,1.98,3.52,3.68
+2026-09-05 14:00:00,3,Fulham,Crystal Palace,Prem,2627,2.0,3.0,True,2.3,3.25,3.25,2.32,3.37,3.03
+2026-09-05 14:00:00,3,Manchester City,Coventry City,Prem,2627,1.0,0.0,True,1.18,8.0,12.0,1.17,7.64,13.85
+2026-09-05 14:00:00,3,Nottingham Forest,Tottenham Hotspur,Prem,2627,0.0,0.0,True,2.4,3.4,2.9,2.4,3.36,2.86
+2026-09-05 16:30:00,3,Hull City,Aston Villa,Prem,2627,0.0,0.0,True,4.2,3.6,1.85,4.04,3.62,1.86
+2026-09-06 13:00:00,3,Everton,Manchester United,Prem,2627,2.0,2.0,True,3.3,3.5,2.1,3.21,3.54,2.12
+2026-09-06 15:30:00,3,Arsenal,Chelsea,Prem,2627,2.0,1.0,True,1.67,3.75,5.25,1.69,3.8,4.82
+2026-09-12 14:00:00,4,Aston Villa,Nottingham Forest,Prem,2627,1.0,2.0,True,2.2,3.4,3.25,2.22,3.39,3.17
+2026-09-12 14:00:00,4,Bournemouth,Brentford,Prem,2627,2.0,2.0,True,2.5,3.6,2.7,2.45,3.58,2.68
+2026-09-12 14:00:00,4,Chelsea,Hull City,Prem,2627,2.0,2.0,True,1.22,6.5,11.0,1.21,6.5,11.92
+2026-09-12 14:00:00,4,Crystal Palace,Ipswich Town,Prem,2627,2.0,3.0,True,1.85,3.8,3.9,1.84,3.74,3.98
+2026-09-12 14:00:00,4,Liverpool,Fulham,Prem,2627,0.0,0.0,True,1.42,5.0,6.25,1.44,4.85,6.37
+2026-09-12 16:30:00,4,Tottenham Hotspur,Everton,Prem,2627,0.0,0.0,True,2.0,3.6,3.6,2.02,3.53,3.55
+2026-09-12 19:00:00,4,Sunderland,Arsenal,Prem,2627,0.0,2.0,True,7.5,4.1,1.48,7.36,4.12,1.46
+2026-09-13 13:00:00,4,Coventry City,Brighton,Prem,2627,0.0,5.0,True,3.8,3.9,1.9,3.91,3.73,1.85
+2026-09-13 15:30:00,4,Manchester United,Manchester City,Prem,2627,0.0,1.0,True,3.25,3.8,2.1,3.08,3.78,2.1
+2026-09-14 19:00:00,4,Leeds United,Newcastle United,Prem,2627,4.0,1.0,True,2.38,3.5,2.88,2.38,3.45,2.81
+2026-09-18 19:00:00,5,Brentford,Chelsea,Prem,2627,3.0,0.0,True,2.55,3.8,2.45,2.62,3.7,2.48
+2026-09-19 11:30:00,5,Tottenham Hotspur,Aston Villa,Prem,2627,2.0,3.0,True,2.0,3.5,3.7,1.99,3.59,3.62
+2026-09-19 14:00:00,5,Brighton,Arsenal,Prem,2627,3.0,0.0,True,5.0,3.9,1.67,4.77,3.89,1.68
+2026-09-19 14:00:00,5,Everton,Ipswich Town,Prem,2627,1.0,0.0,True,1.75,3.8,4.5,1.76,3.79,4.36
+2026-09-19 14:00:00,5,Newcastle United,Hull City,Prem,2627,2.0,1.0,True,1.6,4.33,5.0,1.58,4.26,5.1
+2026-09-19 16:30:00,5,Nottingham Forest,Coventry City,Prem,2627,0.0,1.0,True,1.57,4.0,5.75,1.58,4.02,5.54
+2026-09-20 13:00:00,5,Bournemouth,Liverpool,Prem,2627,0.0,1.0,True,3.2,3.8,2.1,3.05,3.78,2.13
+2026-09-20 13:00:00,5,Leeds United,Crystal Palace,Prem,2627,0.0,0.0,True,1.73,3.9,4.75,1.74,3.79,4.49
+2026-09-20 13:00:00,5,Manchester City,Sunderland,Prem,2627,5.0,3.0,True,1.3,5.5,9.0,1.29,5.56,9.39
+2026-09-20 15:30:00,5,Fulham,Manchester United,Prem,2627,1.0,1.0,True,3.5,3.8,2.0,3.36,3.71,2.0
+2026-10-10 11:30:00,6,Arsenal,Leeds United,Prem,2627,2.0,1.0,True,1.4,5.0,7.5,1.38,4.78,7.89
+2026-10-10 14:00:00,6,Aston Villa,Brentford,Prem,2627,2.0,2.0,True,2.63,3.5,2.6,2.62,3.5,2.54
+2026-10-10 14:00:00,6,Chelsea,Bournemouth,Prem,2627,5.0,1.0,True,1.65,4.33,4.5,1.66,4.21,4.53
+2026-10-10 14:00:00,6,Ipswich Town,Fulham,Prem,2627,2.0,1.0,True,2.8,3.4,2.5,2.75,3.48,2.42
+2026-10-10 14:00:00,6,Sunderland,Brighton,Prem,2627,0.0,2.0,True,3.1,3.5,2.25,2.94,3.47,2.3
+2026-10-10 16:30:00,6,Manchester United,Tottenham Hotspur,Prem,2627,1.0,1.0,True,1.7,4.2,4.5,1.69,4.16,4.37
+2026-10-11 13:00:00,6,Crystal Palace,Nottingham Forest,Prem,2627,3.0,1.0,True,2.7,3.2,2.7,2.59,3.33,2.64
+2026-10-11 13:00:00,6,Hull City,Everton,Prem,2627,2.0,2.0,True,3.7,3.4,2.05,3.58,3.4,2.04
+2026-10-11 15:30:00,6,Liverpool,Manchester City,Prem,2627,0.0,3.0,True,2.7,3.6,2.45,2.62,3.64,2.44
+2026-10-12 19:00:00,6,Coventry City,Newcastle United,Prem,2627,4.0,1.0,True,3.3,3.7,2.1,3.25,3.58,2.08
+2026-10-17 11:30:00,7,Everton,Chelsea,Prem,2627,0.0,2.0,True,3.2,3.8,2.1,3.13,3.62,2.12
+2026-10-17 14:00:00,7,Brentford,Liverpool,Prem,2627,1.0,2.0,True,2.3,3.75,2.88,2.34,3.62,2.76
+2026-10-17 14:00:00,7,Fulham,Hull City,Prem,2627,1.0,0.0,True,1.73,3.9,4.5,1.7,3.89,4.51
+2026-10-17 14:00:00,7,Manchester City,Ipswich Town,Prem,2627,3.0,2.0,True,1.22,7.0,11.0,1.24,6.47,10.08
+2026-10-17 16:30:00,7,Newcastle United,Aston Villa,Prem,2627,0.0,1.0,True,2.25,3.6,3.0,2.22,3.63,2.93
+2026-10-18 13:00:00,7,Bournemouth,Sunderland,Prem,2627,2.0,0.0,True,2.05,3.5,3.6,2.04,3.51,3.44
+2026-10-18 13:00:00,7,Brighton,Crystal Palace,Prem,2627,5.0,0.0,True,1.53,4.5,5.5,1.53,4.42,5.35
+2026-10-18 13:00:00,7,Leeds United,Manchester United,Prem,2627,1.0,1.0,True,2.35,3.6,2.9,2.32,3.55,2.82
+2026-10-18 15:30:00,7,Nottingham Forest,Arsenal,Prem,2627,0.0,1.0,True,6.0,3.9,1.6,5.59,3.82,1.6
+2026-10-19 19:00:00,7,Tottenham Hotspur,Coventry City,Prem,2627,3.0,1.0,True,1.45,4.5,7.0,1.46,4.55,6.23
+2026-10-23 19:00:00,8,Ipswich Town,Nottingham Forest,Prem,2627,1.0,1.0,True,3.1,3.4,2.3,3.01,3.44,2.28
+2026-10-24 11:30:00,8,Aston Villa,Manchester City,Prem,2627,2.0,1.0,True,5.0,4.33,1.62,4.73,4.26,1.62
+2026-10-24 14:00:00,8,Arsenal,Everton,Prem,2627,2.0,0.0,True,1.4,4.6,8.0,1.43,4.41,7.27
+2026-10-24 14:00:00,8,Coventry City,Fulham,Prem,2627,0.0,1.0,True,3.2,3.4,2.25,3.04,3.46,2.23
+2026-10-24 16:30:00,8,Chelsea,Tottenham Hotspur,Prem,2627,0.0,2.0,True,1.7,4.0,4.5,1.69,4.12,4.35
+2026-10-25 14:00:00,8,Crystal Palace,Newcastle United,Prem,2627,0.0,2.0,True,2.9,3.6,2.3,2.86,3.58,2.28
+2026-10-25 14:00:00,8,Hull City,Brentford,Prem,2627,1.0,1.0,True,5.0,3.8,1.7,4.6,3.92,1.69
+2026-10-25 14:00:00,8,Liverpool,Brighton,Prem,2627,2.0,0.0,True,2.1,3.6,3.4,2.09,3.76,3.13
+2026-10-25 14:00:00,8,Manchester United,Bournemouth,Prem,2627,0.0,3.0,True,2.15,3.6,3.25,2.1,3.63,3.19
+2026-10-25 16:30:00,8,Sunderland,Leeds United,Prem,2627,0.0,0.0,True,3.1,3.2,2.4,3.04,3.21,2.35
+2026-10-31 12:30:00,9,Chelsea,Manchester United,Prem,2627,2.0,0.0,True,1.83,3.8,4.1,1.81,3.88,3.93
+2026-10-31 15:00:00,9,Bournemouth,Leeds United,Prem,2627,2.0,0.0,True,2.1,3.4,3.5,2.11,3.38,3.36
+2026-10-31 15:00:00,9,Brentford,Nottingham Forest,Prem,2627,2.0,0.0,True,2.05,3.6,3.5,2.04,3.64,3.36
+2026-10-31 15:00:00,9,Coventry City,Sunderland,Prem,2627,3.0,1.0,True,3.2,3.4,2.25,3.05,3.32,2.28
+2026-10-31 15:00:00,9,Hull City,Ipswich Town,Prem,2627,2.0,2.0,True,2.6,3.4,2.7,2.58,3.39,2.62
+2026-10-31 15:00:00,9,Manchester City,Brighton,Prem,2627,0.0,1.0,True,1.6,4.5,4.75,1.62,4.37,4.58
+2026-10-31 17:30:00,9,Tottenham Hotspur,Crystal Palace,Prem,2627,2.0,0.0,True,1.53,4.5,5.5,1.53,4.35,5.5
+2026-10-31 20:00:00,9,Aston Villa,Fulham,Prem,2627,1.0,1.0,True,1.91,3.75,3.8,1.93,3.7,3.61
+2026-11-01 16:30:00,9,Liverpool,Arsenal,Prem,2627,0.0,1.0,True,2.9,3.4,2.4,2.91,3.4,2.33
+2026-11-02 20:00:00,9,Newcastle United,Everton,Prem,2627,0.0,1.0,True,2.3,3.5,3.0,2.28,3.53,2.89
+2026-11-06 20:00:00,10,Everton,Coventry City,Prem,2627,3.0,1.0,True,1.7,4.0,4.75,1.67,3.95,4.79
+2026-11-07 12:30:00,10,Leeds United,Tottenham Hotspur,Prem,2627,1.0,0.0,True,2.7,3.3,2.6,2.69,3.33,2.54
+2026-11-07 15:00:00,10,Arsenal,Hull City,Prem,2627,1.0,0.0,True,1.17,7.5,15.0,1.15,7.42,16.19
+2026-11-07 15:00:00,10,Fulham,Newcastle United,Prem,2627,1.0,1.0,True,2.05,3.6,3.4,2.05,3.63,3.33
+2026-11-07 17:30:00,10,Nottingham Forest,Manchester City,Prem,2627,3.0,1.0,True,4.75,4.0,1.7,4.54,3.94,1.69
+2026-11-08 14:00:00,10,Brighton,Brentford,Prem,2627,2.0,0.0,True,1.9,3.8,3.7,1.9,3.82,3.59
+2026-11-08 14:00:00,10,Crystal Palace,Liverpool,Prem,2627,1.0,3.0,True,5.5,4.33,1.57,5.15,4.27,1.57
+2026-11-08 14:00:00,10,Ipswich Town,Bournemouth,Prem,2627,1.0,2.0,True,3.8,3.75,1.91,3.72,3.69,1.9
+2026-11-08 14:00:00,10,Sunderland,Chelsea,Prem,2627,1.0,0.0,True,3.9,3.6,1.91,3.68,3.6,1.93
+2026-11-08 16:30:00,10,Manchester United,Aston Villa,Prem,2627,4.0,4.0,True,2.1,3.6,3.3,2.13,3.68,3.07
+2026-11-21 12:30:00,11,Manchester City,Fulham,Prem,2627,1.0,1.0,True,1.36,5.25,7.0,1.37,5.13,7.17
+2026-11-21 15:00:00,11,Aston Villa,Sunderland,Prem,2627,0.0,0.0,True,1.75,3.8,4.5,1.76,3.77,4.34
+2026-11-21 15:00:00,11,Bournemouth,Nottingham Forest,Prem,2627,2.0,0.0,True,1.91,3.5,4.0,1.93,3.54,3.78
+2026-11-21 15:00:00,11,Chelsea,Leeds United,Prem,2627,1.0,4.0,True,1.85,3.7,4.0,1.87,3.66,3.89
+2026-11-21 15:00:00,11,Coventry City,Crystal Palace,Prem,2627,3.0,2.0,True,2.5,3.5,2.75,2.42,3.5,2.73
+2026-11-21 15:00:00,11,Tottenham Hotspur,Ipswich Town,Prem,2627,2.0,0.0,True,1.53,4.33,5.5,1.52,4.42,5.49
+2026-11-21 17:30:00,11,Newcastle United,Arsenal,Prem,2627,2.0,2.0,True,5.75,4.2,1.57,5.46,4.12,1.57
+2026-11-22 14:00:00,11,Hull City,Brighton,Prem,2627,2.0,0.0,True,6.5,4.33,1.5,6.22,4.41,1.48
+2026-11-22 16:30:00,11,Liverpool,Manchester United,Prem,2627,4.0,0.0,True,1.7,4.2,4.33,1.74,4.14,4.08
+2026-11-23 20:00:00,11,Brentford,Everton,Prem,2627,4.0,0.0,True,2.15,3.5,3.3,2.12,3.51,3.26
+2026-11-27 20:00:00,12,Nottingham Forest,Chelsea,Prem,2627,3.0,2.0,True,2.4,3.3,2.9,2.41,3.34,2.88
+2026-11-28 15:00:00,12,Leeds United,Coventry City,Prem,2627,3.0,0.0,True,1.48,4.33,6.5,1.46,4.44,6.36
+2026-11-28 15:00:00,12,Manchester United,Brentford,Prem,2627,0.0,4.0,True,2.1,3.75,3.25,2.09,3.7,3.17
+2026-11-28 17:30:00,12,Ipswich Town,Aston Villa,Prem,2627,2.0,2.0,True,3.6,3.75,1.95,3.49,3.77,1.96
+2026-11-29 12:00:00,12,Everton,Liverpool,Prem,2627,1.0,1.0,True,4.5,3.8,1.75,4.33,3.78,1.76
+2026-11-29 14:05:00,12,Brighton,Newcastle United,Prem,2627,0.0,1.0,True,1.57,4.5,5.25,1.56,4.4,5.15
+2026-11-29 14:05:00,12,Crystal Palace,Hull City,Prem,2627,2.0,3.0,True,1.9,3.7,3.9,1.87,3.69,3.85
+2026-11-29 14:05:00,12,Fulham,Bournemouth,Prem,2627,1.0,2.0,True,2.8,3.3,2.5,2.73,3.42,2.46
+2026-11-29 14:05:00,12,Sunderland,Tottenham Hotspur,Prem,2627,0.0,2.0,True,3.75,3.5,2.0,3.62,3.36,2.04
+2026-11-29 16:30:00,12,Arsenal,Manchester City,Prem,2627,2.0,2.0,True,2.0,3.6,3.7,1.97,3.65,3.55
+2026-12-01 20:00:00,13,Coventry City,Ipswich Town,Prem,2627,2.0,0.0,True,2.5,3.5,2.75,2.39,3.47,2.82
+2026-12-02 19:30:00,13,Chelsea,Crystal Palace,Prem,2627,2.0,1.0,True,1.57,4.5,5.0,1.55,4.33,5.07
+2026-12-02 19:30:00,13,Hull City,Nottingham Forest,Prem,2627,1.0,1.0,True,3.9,3.5,1.95,3.8,3.48,1.93
+2026-12-02 19:30:00,13,Liverpool,Sunderland,Prem,2627,2.0,1.0,True,1.3,5.5,10.0,1.3,5.51,9.25
+2026-12-02 19:30:00,13,Manchester City,Leeds United,Prem,2627,2.0,0.0,True,1.62,4.2,5.0,1.63,4.14,4.75
+2026-12-02 20:15:00,13,Aston Villa,Everton,Prem,2627,2.0,1.0,True,1.95,3.75,3.6,1.95,3.64,3.59
+2026-12-02 20:15:00,13,Bournemouth,Brighton,Prem,2627,0.0,0.0,True,2.15,3.5,3.3,2.13,3.53,3.14
+2026-12-02 20:15:00,13,Brentford,Arsenal,Prem,2627,1.0,1.0,True,3.9,3.6,1.91,3.76,3.59,1.91
+2026-12-02 20:15:00,13,Newcastle United,Manchester United,Prem,2627,2.0,1.0,True,2.25,3.9,2.8,2.26,3.8,2.77
+2026-12-03 20:00:00,13,Tottenham Hotspur,Fulham,Prem,2627,1.0,1.0,True,1.73,3.6,5.0,1.71,3.79,4.5
+2026-12-05 12:30:00,14,Chelsea,Liverpool,Prem,2627,3.0,0.0,True,3.4,3.8,2.0,3.26,3.79,2.03
+2026-12-05 15:00:00,14,Aston Villa,Crystal Palace,Prem,2627,3.0,3.0,True,1.65,4.2,5.0,1.67,4.09,4.58
+2026-12-05 15:00:00,14,Bournemouth,Hull City,Prem,2627,0.0,2.0,True,1.4,5.0,7.0,1.38,4.92,7.28
+2026-12-05 15:00:00,14,Leeds United,Ipswich Town,Prem,2627,2.0,1.0,True,1.45,4.75,6.25,1.44,4.62,6.57
+2026-12-05 16:35:00,14,Manchester United,Coventry City,Prem,2627,3.0,1.0,True,1.5,4.75,5.5,1.52,4.53,5.48
+2026-12-05 17:30:00,14,Nottingham Forest,Brighton,Prem,2627,0.0,0.0,True,3.0,3.4,2.38,2.86,3.38,2.39
+2026-12-05 20:00:00,14,Brentford,Manchester City,Prem,2627,1.0,1.0,True,3.4,4.0,1.95,3.28,3.87,2.0
+2026-12-06 14:00:00,14,Everton,Fulham,Prem,2627,2.0,2.0,True,2.35,3.3,3.1,2.31,3.31,3.02
+2026-12-06 14:00:00,14,Newcastle United,Sunderland,Prem,2627,0.0,1.0,True,1.73,3.9,4.33,1.76,3.74,4.35
+2026-12-06 16:30:00,14,Tottenham Hotspur,Arsenal,Prem,2627,1.0,1.0,True,4.1,3.5,1.91,3.83,3.46,1.94
 2026-12-12 15:00:00,15,Fulham,Brentford,Prem,2627,,,False,,,,,,
-2026-12-12 15:00:00,15,Hull City,Tottenham Hotspur,Prem,2627,,,False,,,,,,
 2026-12-12 15:00:00,15,Ipswich Town,Newcastle United,Prem,2627,,,False,,,,,,
 2026-12-12 15:00:00,15,Liverpool,Leeds United,Prem,2627,,,False,,,,,,
-2026-12-12 15:00:00,15,Manchester City,Chelsea,Prem,2627,,,False,,,,,,
-2026-12-12 15:00:00,15,Sunderland,Nottingham Forest,Prem,2627,,,False,,,,,,
-2026-12-19 15:00:00,16,Arsenal,Manchester United,Prem,2627,,,False,,,,,,
+2026-12-12 17:30:00,15,Manchester City,Chelsea,Prem,2627,,,False,,,,,,
+2026-12-13 14:00:00,15,Arsenal,Bournemouth,Prem,2627,,,False,,,,,,
+2026-12-13 14:00:00,15,Brighton,Everton,Prem,2627,,,False,,,,,,
+2026-12-13 14:00:00,15,Sunderland,Nottingham Forest,Prem,2627,,,False,,,,,,
+2026-12-13 16:30:00,15,Coventry City,Aston Villa,Prem,2627,,,False,,,,,,
+2026-12-13 19:00:00,15,Crystal Palace,Manchester United,Prem,2627,,,False,,,,,,
+2026-12-14 20:00:00,15,Hull City,Tottenham Hotspur,Prem,2627,,,False,,,,,,
+2026-12-19 12:30:00,16,Brentford,Newcastle United,Prem,2627,,,False,,,,,,
 2026-12-19 15:00:00,16,Bournemouth,Coventry City,Prem,2627,,,False,,,,,,
-2026-12-19 15:00:00,16,Brentford,Newcastle United,Prem,2627,,,False,,,,,,
-2026-12-19 15:00:00,16,Brighton,Ipswich Town,Prem,2627,,,False,,,,,,
-2026-12-19 15:00:00,16,Chelsea,Aston Villa,Prem,2627,,,False,,,,,,
 2026-12-19 15:00:00,16,Leeds United,Fulham,Prem,2627,,,False,,,,,,
-2026-12-19 15:00:00,16,Liverpool,Tottenham Hotspur,Prem,2627,,,False,,,,,,
 2026-12-19 15:00:00,16,Manchester City,Hull City,Prem,2627,,,False,,,,,,
-2026-12-19 15:00:00,16,Nottingham Forest,Everton,Prem,2627,,,False,,,,,,
-2026-12-19 15:00:00,16,Sunderland,Crystal Palace,Prem,2627,,,False,,,,,,
-2026-12-26 15:00:00,17,Aston Villa,Leeds United,Prem,2627,,,False,,,,,,
-2026-12-26 15:00:00,17,Coventry City,Chelsea,Prem,2627,,,False,,,,,,
-2026-12-26 15:00:00,17,Crystal Palace,Arsenal,Prem,2627,,,False,,,,,,
+2026-12-19 17:30:00,16,Liverpool,Tottenham Hotspur,Prem,2627,,,False,,,,,,
+2026-12-20 14:00:00,16,Brighton,Ipswich Town,Prem,2627,,,False,,,,,,
+2026-12-20 14:00:00,16,Nottingham Forest,Everton,Prem,2627,,,False,,,,,,
+2026-12-20 14:00:00,16,Sunderland,Crystal Palace,Prem,2627,,,False,,,,,,
+2026-12-20 16:30:00,16,Arsenal,Manchester United,Prem,2627,,,False,,,,,,
+2026-12-21 20:00:00,16,Chelsea,Aston Villa,Prem,2627,,,False,,,,,,
+2026-12-26 12:30:00,17,Aston Villa,Leeds United,Prem,2627,,,False,,,,,,
 2026-12-26 15:00:00,17,Everton,Sunderland,Prem,2627,,,False,,,,,,
 2026-12-26 15:00:00,17,Fulham,Brighton,Prem,2627,,,False,,,,,,
-2026-12-26 15:00:00,17,Hull City,Liverpool,Prem,2627,,,False,,,,,,
 2026-12-26 15:00:00,17,Ipswich Town,Brentford,Prem,2627,,,False,,,,,,
-2026-12-26 15:00:00,17,Manchester United,Nottingham Forest,Prem,2627,,,False,,,,,,
-2026-12-26 15:00:00,17,Newcastle United,Manchester City,Prem,2627,,,False,,,,,,
 2026-12-26 15:00:00,17,Tottenham Hotspur,Bournemouth,Prem,2627,,,False,,,,,,
-2026-12-30 20:00:00,18,Aston Villa,Liverpool,Prem,2627,,,False,,,,,,
-2026-12-30 20:00:00,18,Coventry City,Brentford,Prem,2627,,,False,,,,,,
-2026-12-30 20:00:00,18,Crystal Palace,Bournemouth,Prem,2627,,,False,,,,,,
-2026-12-30 20:00:00,18,Everton,Manchester City,Prem,2627,,,False,,,,,,
-2026-12-30 20:00:00,18,Fulham,Arsenal,Prem,2627,,,False,,,,,,
-2026-12-30 20:00:00,18,Hull City,Leeds United,Prem,2627,,,False,,,,,,
-2026-12-30 20:00:00,18,Ipswich Town,Chelsea,Prem,2627,,,False,,,,,,
-2026-12-30 20:00:00,18,Manchester United,Sunderland,Prem,2627,,,False,,,,,,
-2026-12-30 20:00:00,18,Newcastle United,Nottingham Forest,Prem,2627,,,False,,,,,,
-2026-12-30 20:00:00,18,Tottenham Hotspur,Brighton,Prem,2627,,,False,,,,,,
+2026-12-26 17:30:00,17,Hull City,Liverpool,Prem,2627,,,False,,,,,,
+2026-12-26 20:00:00,17,Newcastle United,Manchester City,Prem,2627,,,False,,,,,,
+2026-12-27 14:00:00,17,Coventry City,Chelsea,Prem,2627,,,False,,,,,,
+2026-12-27 16:30:00,17,Manchester United,Nottingham Forest,Prem,2627,,,False,,,,,,
+2026-12-27 19:00:00,17,Crystal Palace,Arsenal,Prem,2627,,,False,,,,,,
+2026-12-29 19:30:00,18,Hull City,Leeds United,Prem,2627,,,False,,,,,,
+2026-12-29 19:30:00,18,Tottenham Hotspur,Brighton,Prem,2627,,,False,,,,,,
+2026-12-29 20:15:00,18,Everton,Manchester City,Prem,2627,,,False,,,,,,
+2026-12-30 19:30:00,18,Coventry City,Brentford,Prem,2627,,,False,,,,,,
+2026-12-30 19:30:00,18,Crystal Palace,Bournemouth,Prem,2627,,,False,,,,,,
+2026-12-30 19:30:00,18,Fulham,Arsenal,Prem,2627,,,False,,,,,,
+2026-12-30 19:30:00,18,Manchester United,Sunderland,Prem,2627,,,False,,,,,,
+2026-12-30 19:30:00,18,Newcastle United,Nottingham Forest,Prem,2627,,,False,,,,,,
+2026-12-30 20:15:00,18,Aston Villa,Liverpool,Prem,2627,,,False,,,,,,
+2026-12-30 20:15:00,18,Ipswich Town,Chelsea,Prem,2627,,,False,,,,,,
+2027-01-01 20:00:00,19,Leeds United,Everton,Prem,2627,,,False,,,,,,
+2027-01-02 12:30:00,19,Brighton,Manchester United,Prem,2627,,,False,,,,,,
 2027-01-02 15:00:00,19,Arsenal,Ipswich Town,Prem,2627,,,False,,,,,,
-2027-01-02 15:00:00,19,Bournemouth,Aston Villa,Prem,2627,,,False,,,,,,
 2027-01-02 15:00:00,19,Brentford,Crystal Palace,Prem,2627,,,False,,,,,,
-2027-01-02 15:00:00,19,Brighton,Manchester United,Prem,2627,,,False,,,,,,
-2027-01-02 15:00:00,19,Chelsea,Newcastle United,Prem,2627,,,False,,,,,,
-2027-01-02 15:00:00,19,Leeds United,Everton,Prem,2627,,,False,,,,,,
 2027-01-02 15:00:00,19,Liverpool,Coventry City,Prem,2627,,,False,,,,,,
-2027-01-02 15:00:00,19,Manchester City,Tottenham Hotspur,Prem,2627,,,False,,,,,,
 2027-01-02 15:00:00,19,Nottingham Forest,Fulham,Prem,2627,,,False,,,,,,
 2027-01-02 15:00:00,19,Sunderland,Hull City,Prem,2627,,,False,,,,,,
-2027-01-06 20:00:00,20,Arsenal,Brentford,Prem,2627,,,False,,,,,,
-2027-01-06 20:00:00,20,Brighton,Bournemouth,Prem,2627,,,False,,,,,,
-2027-01-06 20:00:00,20,Crystal Palace,Chelsea,Prem,2627,,,False,,,,,,
-2027-01-06 20:00:00,20,Everton,Aston Villa,Prem,2627,,,False,,,,,,
-2027-01-06 20:00:00,20,Fulham,Tottenham Hotspur,Prem,2627,,,False,,,,,,
-2027-01-06 20:00:00,20,Ipswich Town,Coventry City,Prem,2627,,,False,,,,,,
-2027-01-06 20:00:00,20,Leeds United,Manchester City,Prem,2627,,,False,,,,,,
-2027-01-06 20:00:00,20,Manchester United,Newcastle United,Prem,2627,,,False,,,,,,
-2027-01-06 20:00:00,20,Nottingham Forest,Hull City,Prem,2627,,,False,,,,,,
-2027-01-06 20:00:00,20,Sunderland,Liverpool,Prem,2627,,,False,,,,,,
-2027-01-16 15:00:00,21,Aston Villa,Manchester United,Prem,2627,,,False,,,,,,
-2027-01-16 15:00:00,21,Bournemouth,Ipswich Town,Prem,2627,,,False,,,,,,
-2027-01-16 15:00:00,21,Brentford,Brighton,Prem,2627,,,False,,,,,,
+2027-01-02 17:30:00,19,Bournemouth,Aston Villa,Prem,2627,,,False,,,,,,
+2027-01-03 14:00:00,19,Chelsea,Newcastle United,Prem,2627,,,False,,,,,,
+2027-01-03 16:30:00,19,Manchester City,Tottenham Hotspur,Prem,2627,,,False,,,,,,
+2027-01-05 19:30:00,20,Arsenal,Brentford,Prem,2627,,,False,,,,,,
+2027-01-05 19:30:00,20,Brighton,Bournemouth,Prem,2627,,,False,,,,,,
+2027-01-05 19:30:00,20,Everton,Aston Villa,Prem,2627,,,False,,,,,,
+2027-01-05 19:30:00,20,Nottingham Forest,Hull City,Prem,2627,,,False,,,,,,
+2027-01-05 20:15:00,20,Sunderland,Liverpool,Prem,2627,,,False,,,,,,
+2027-01-06 19:30:00,20,Crystal Palace,Chelsea,Prem,2627,,,False,,,,,,
+2027-01-06 19:30:00,20,Fulham,Tottenham Hotspur,Prem,2627,,,False,,,,,,
+2027-01-06 19:30:00,20,Ipswich Town,Coventry City,Prem,2627,,,False,,,,,,
+2027-01-06 20:15:00,20,Leeds United,Manchester City,Prem,2627,,,False,,,,,,
+2027-01-07 20:00:00,20,Manchester United,Newcastle United,Prem,2627,,,False,,,,,,
+2027-01-16 12:30:00,21,Coventry City,Everton,Prem,2627,,,False,,,,,,
 2027-01-16 15:00:00,21,Chelsea,Sunderland,Prem,2627,,,False,,,,,,
-2027-01-16 15:00:00,21,Coventry City,Everton,Prem,2627,,,False,,,,,,
 2027-01-16 15:00:00,21,Hull City,Arsenal,Prem,2627,,,False,,,,,,
 2027-01-16 15:00:00,21,Liverpool,Crystal Palace,Prem,2627,,,False,,,,,,
 2027-01-16 15:00:00,21,Manchester City,Nottingham Forest,Prem,2627,,,False,,,,,,
 2027-01-16 15:00:00,21,Newcastle United,Fulham,Prem,2627,,,False,,,,,,
-2027-01-16 15:00:00,21,Tottenham Hotspur,Leeds United,Prem,2627,,,False,,,,,,
-2027-01-23 15:00:00,22,Arsenal,Newcastle United,Prem,2627,,,False,,,,,,
-2027-01-23 15:00:00,22,Brighton,Manchester City,Prem,2627,,,False,,,,,,
-2027-01-23 15:00:00,22,Crystal Palace,Tottenham Hotspur,Prem,2627,,,False,,,,,,
-2027-01-23 15:00:00,22,Everton,Brentford,Prem,2627,,,False,,,,,,
+2027-01-16 17:30:00,21,Aston Villa,Manchester United,Prem,2627,,,False,,,,,,
+2027-01-17 14:00:00,21,Bournemouth,Ipswich Town,Prem,2627,,,False,,,,,,
+2027-01-17 16:30:00,21,Tottenham Hotspur,Leeds United,Prem,2627,,,False,,,,,,
+2027-01-18 20:00:00,21,Brentford,Brighton,Prem,2627,,,False,,,,,,
 2027-01-23 15:00:00,22,Fulham,Aston Villa,Prem,2627,,,False,,,,,,
 2027-01-23 15:00:00,22,Ipswich Town,Hull City,Prem,2627,,,False,,,,,,
-2027-01-23 15:00:00,22,Leeds United,Chelsea,Prem,2627,,,False,,,,,,
-2027-01-23 15:00:00,22,Manchester United,Liverpool,Prem,2627,,,False,,,,,,
-2027-01-23 15:00:00,22,Nottingham Forest,Bournemouth,Prem,2627,,,False,,,,,,
-2027-01-23 15:00:00,22,Sunderland,Coventry City,Prem,2627,,,False,,,,,,
+2027-01-23 17:30:00,22,Arsenal,Newcastle United,Prem,2627,,,False,,,,,,
+2027-01-23 20:00:00,22,Brighton,Manchester City,Prem,2627,,,False,,,,,,
+2027-01-24 14:00:00,22,Crystal Palace,Tottenham Hotspur,Prem,2627,,,False,,,,,,
+2027-01-24 14:00:00,22,Everton,Brentford,Prem,2627,,,False,,,,,,
+2027-01-24 14:00:00,22,Nottingham Forest,Bournemouth,Prem,2627,,,False,,,,,,
+2027-01-24 14:00:00,22,Sunderland,Coventry City,Prem,2627,,,False,,,,,,
+2027-01-24 16:30:00,22,Manchester United,Liverpool,Prem,2627,,,False,,,,,,
+2027-01-25 20:00:00,22,Leeds United,Chelsea,Prem,2627,,,False,,,,,,
+2027-01-30 12:30:00,23,Liverpool,Everton,Prem,2627,,,False,,,,,,
 2027-01-30 15:00:00,23,Aston Villa,Ipswich Town,Prem,2627,,,False,,,,,,
-2027-01-30 15:00:00,23,Bournemouth,Fulham,Prem,2627,,,False,,,,,,
-2027-01-30 15:00:00,23,Brentford,Manchester United,Prem,2627,,,False,,,,,,
-2027-01-30 15:00:00,23,Chelsea,Nottingham Forest,Prem,2627,,,False,,,,,,
-2027-01-30 15:00:00,23,Coventry City,Leeds United,Prem,2627,,,False,,,,,,
-2027-01-30 15:00:00,23,Hull City,Crystal Palace,Prem,2627,,,False,,,,,,
-2027-01-30 15:00:00,23,Liverpool,Everton,Prem,2627,,,False,,,,,,
-2027-01-30 15:00:00,23,Manchester City,Arsenal,Prem,2627,,,False,,,,,,
 2027-01-30 15:00:00,23,Newcastle United,Brighton,Prem,2627,,,False,,,,,,
-2027-01-30 15:00:00,23,Tottenham Hotspur,Sunderland,Prem,2627,,,False,,,,,,
+2027-01-30 17:30:00,23,Chelsea,Nottingham Forest,Prem,2627,,,False,,,,,,
+2027-01-31 14:00:00,23,Bournemouth,Fulham,Prem,2627,,,False,,,,,,
+2027-01-31 14:00:00,23,Coventry City,Leeds United,Prem,2627,,,False,,,,,,
+2027-01-31 14:00:00,23,Hull City,Crystal Palace,Prem,2627,,,False,,,,,,
+2027-01-31 14:00:00,23,Tottenham Hotspur,Sunderland,Prem,2627,,,False,,,,,,
+2027-01-31 16:30:00,23,Manchester City,Arsenal,Prem,2627,,,False,,,,,,
+2027-02-01 20:00:00,23,Brentford,Manchester United,Prem,2627,,,False,,,,,,
 2027-02-06 15:00:00,24,Arsenal,Liverpool,Prem,2627,,,False,,,,,,
 2027-02-06 15:00:00,24,Brighton,Hull City,Prem,2627,,,False,,,,,,
 2027-02-06 15:00:00,24,Crystal Palace,Coventry City,Prem,2627,,,False,,,,,,

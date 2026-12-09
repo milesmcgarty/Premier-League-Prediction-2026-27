@@ -1,0 +1,201 @@
+{
+  "as_of": "2026-12-09T15:00:00",
+  "generated_utc": "2026-12-09T14:58:09+00:00",
+  "season": "2627",
+  "league": "Prem",
+  "n_sims": 20000,
+  "matches_played": 140,
+  "matches_remaining": 240,
+  "previous_snapshot": {
+    "date": "2026-09-10",
+    "days_since": 90
+  },
+  "model": {
+    "window_seasons": 5,
+    "half_life_days": 365,
+    "strength_sd": 0.15,
+    "strength_sd_promoted": 0.35,
+    "promoted_up_ratio": 1.0,
+    "promoted_teams": [
+      "Coventry City",
+      "Hull City",
+      "Ipswich Town"
+    ],
+    "market_prior_shrink": 0.75,
+    "market_prior": {
+      "Arsenal": 0.0387,
+      "Aston Villa": -0.0288,
+      "Bournemouth": -0.0345,
+      "Brentford": -0.0454,
+      "Brighton": -0.084,
+      "Chelsea": 0.1072,
+      "Coventry City": 0.0042,
+      "Crystal Palace": 0.0037,
+      "Everton": -0.0192,
+      "Fulham": -0.0976,
+      "Hull City": -0.0493,
+      "Ipswich Town": -0.0106,
+      "Leeds United": -0.018,
+      "Liverpool": 0.0356,
+      "Manchester City": -0.0197,
+      "Manchester United": 0.1307,
+      "Newcastle United": -0.0328,
+      "Nottingham Forest": 0.03,
+      "Sunderland": 0.0674,
+      "Tottenham Hotspur": 0.0275
+    },
+    "market_prior_coverage": {
+      "Arsenal": {
+        "n_fixtures": 6,
+        "effective_shrink": 0.75
+      },
+      "Aston Villa": {
+        "n_fixtures": 6,
+        "effective_shrink": 0.75
+      },
+      "Bournemouth": {
+        "n_fixtures": 6,
+        "effective_shrink": 0.75
+      },
+      "Brentford": {
+        "n_fixtures": 6,
+        "effective_shrink": 0.75
+      },
+      "Brighton": {
+        "n_fixtures": 6,
+        "effective_shrink": 0.75
+      },
+      "Chelsea": {
+        "n_fixtures": 6,
+        "effective_shrink": 0.75
+      },
+      "Coventry City": {
+        "n_fixtures": 6,
+        "effective_shrink": 0.75
+      },
+      "Crystal Palace": {
+        "n_fixtures": 6,
+        "effective_shrink": 0.75
+      },
+      "Everton": {
+        "n_fixtures": 6,
+        "effective_shrink": 0.75
+      },
+      "Fulham": {
+        "n_fixtures": 6,
+        "effective_shrink": 0.75
+      },
+      "Hull City": {
+        "n_fixtures": 6,
+        "effective_shrink": 0.75
+      },
+      "Ipswich Town": {
+        "n_fixtures": 6,
+        "effective_shrink": 0.75
+      },
+      "Leeds United": {
+        "n_fixtures": 6,
+        "effective_shrink": 0.75
+      },
+      "Liverpool": {
+        "n_fixtures": 6,
+        "effective_shrink": 0.75
+      },
+      "Manchester City": {
+        "n_fixtures": 6,
+        "effective_shrink": 0.75
+      },
+      "Manchester United": {
+        "n_fixtures": 6,
+        "effective_shrink": 0.75
+      },
+      "Newcastle United": {
+        "n_fixtures": 6,
+        "effective_shrink": 0.75
+      },
+      "Nottingham Forest": {
+        "n_fixtures": 6,
+        "effective_shrink": 0.75
+      },
+      "Sunderland": {
+        "n_fixtures": 6,
+        "effective_shrink": 0.75
+      },
+      "Tottenham Hotspur": {
+        "n_fixtures": 6,
+        "effective_shrink": 0.75
+      }
+    },
+    "market_prior_scope": "all teams",
+    "market_prior_odds_horizon_days": 7,
+    "market_prior_odds_withheld": 0,
+    "availability_gamma": 0.3,
+    "availability": {
+      "Arsenal": 0.7534,
+      "Aston Villa": 0.7587,
+      "Bournemouth": 0.8466,
+      "Brentford": 0.8004,
+      "Brighton": 0.6594,
+      "Chelsea": 0.6758,
+      "Coventry City": 0.674,
+      "Crystal Palace": 0.7287,
+      "Everton": 0.8598,
+      "Fulham": 0.7372,
+      "Hull City": 0.648,
+      "Ipswich Town": 0.7301,
+      "Leeds United": 0.7706,
+      "Liverpool": 0.6569,
+      "Manchester City": 0.8029,
+      "Manchester United": 0.7541,
+      "Newcastle United": 0.8263,
+      "Nottingham Forest": 0.7503,
+      "Sunderland": 0.6697,
+      "Tottenham Hotspur": 0.6534
+    },
+    "outright_offsets": {},
+    "outright_market": {
+      "usable": true,
+      "captured": "2026-12-07",
+      "age_days": 2,
+      "max_age_days": 7,
+      "reason": null,
+      "source": "data/reference/outrights_2627.csv",
+      "applied": false,
+      "disabled_by_flag": true
+    },
+    "ridge": 0.0,
+    "xg_weight": 0.25,
+    "xg_training_matches": 1900,
+    "intercept": 0.14769,
+    "home_adv": 0.20554,
+    "rho": -0.05614,
+    "training_matches": 4800,
+    "effective_sample_size": 1077.9,
+    "converged": true,
+    "newcomer_prior": "mean of 15 League One arrivals"
+  },
+  "git_commit": "85b9609",
+  "git_dirty_src": [],
+  "match_prediction_source": "model_only+market_prior_all_teams+availability",
+  "stale_fixtures": 0,
+  "environment": {
+    "python": "3.15.2",
+    "pandas": "3.1.2",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1"
+  },
+  "manual_notes": {
+    "kind": "MANUAL annotation, written by hand for this snapshot. NOT computed or verified by the harness.",
+    "items": [
+      "GAP. This snapshot follows the 2026-09-10 one with no weekly run in between; the gap in days is in previous_snapshot, computed by the harness. GW4-GW14 were all played in that time and no snapshot exists for any week of it. Deliberate: the point-in-time inputs (FPL injury flags, outright prices, match odds) were never recorded, so a reconstructed snapshot would be either lookahead or a different model, and this history exists to record what the model actually believed at the time.",
+      "CAUSE 1, results: 110 matches (GW4-GW14) played since the previous snapshot, matches_played 30 -> 140. The expected driver of change.",
+      "CAUSE 2, outright market NOT FITTED (run with --no-outrights; see model.outright_market.disabled_by_flag). The previous snapshot fitted strength offsets to the 2026-09-10 outright prices; this one fits none, so every club moves from that market-anchored view to the model's own. Why: the 2026-12-07 prices (Oddschecker, pasted by hand, archived with the raw grids) put Manchester City at 53.4% to be relegated while 2nd on results, with title 6.3% and top four 40.5%. That is the market pricing the pending case against City, a two-outcome off-pitch event; no deduction had been applied when this snapshot was made. One strength offset per club cannot express it. Fitted anyway in a dry run, City lost about 20 expected points and matched none of their three prices, and the other 19 were fitted to a league with the sanction in it (their market relegation probabilities fill 2.47 of the 3 places; ours, without the case, 3.00). A flat rescale of the other 19 to fill three places was tested and rejected: the sanction does not remove relegation chances evenly (in our simulator each club keeps roughly 0.3 to 0.8 of its chance when City go down, depending on where it sits), and the rescale would cut Arsenal's top-four probability from 98.9% to 84.6% although the case does not affect Arsenal.",
+      "CAUSE 3, market prior strength: the previous snapshot's fixture table held odds for GW1 only (10 fixtures; the weekly runs that would have collected GW2-13 never happened), so each team's offset rested on ONE priced fixture and the coverage scaling cut its shrink to 0.125 (0.75 x 1/6). GW2-13 odds were recovered from football-data's season results file (fixtures.fill_played_odds: 130/130 rows agreed on score and date; GW1's recorded odds identical). This run reads six priced fixtures per team (GW1-6) at the validated 0.75; see model.market_prior_coverage. The prior applies to ALL 20 teams, so this moves every club's rating, not only the promoted sides.",
+      "CAUSE 4, software environment: the first snapshot on a new machine and library stack (see environment). The previous snapshot's versions were never recorded; requirements.txt documents pandas 2.3.3 / numpy 2.2.6 / scipy 1.15.3 as the stack the README's results came from, which is likely but not established to be the 2026-09-10 stack. Re-running the 2026-09-10 snapshot on this stack and this code, with the inputs it actually saw (its fixture table as last written in d74c181, the archived 2026-09-10 outright capture, its recorded availability): max differences 0.0082 expected points, 0.0005 title and top four, 0.0010 relegation (rho -0.05451 vs -0.05476). Negligible against causes 1-3.",
+      "RULED OUT, code: the commits since the previous snapshot add guards, an odds fill, provenance fields, a limit on which odds the market prior may read (fixtures kicking off before as_of + 7 days), and the --no-outrights switch (cause 2). None changes the model's arithmetic. Evidence: the 2026-09-10 re-run in cause 4 was made on exactly this code (85b9609). The odds limit withheld nothing from this run (model.market_prior_odds_withheld), and a dry run before and after the commit that added it gave byte-identical forecasts.",
+      "CITY: two separate reasons this forecast differs from the market. Assume a sanction means relegation and no title, with probability equal to City's relegation price (53.40%). Then the market's City title price in a league without the case is 13.44%, against 6.26% quoted; ours is 24.07%. Of the 17.80-point gap, 7.18 points is the case and 10.63 points is genuine disagreement between model and market. Top four: 40.53% quoted, 86.99% without the case, ours 92.54%; 46.45 points the case, 5.55 points disagreement. Differences are computed before rounding, so they need not sum exactly.",
+      "ASSUMPTION: this forecast models no club-specific sanction. City's pending case is not in it; every club, City included, carries only the generic 3% chance of a 4-10 point deduction (simulate.DEDUCTION_P). At the bottom the case explains only part of the gap to the market: conditioned club by club on no sanction (using our simulator's effect of City going down), the market has Hull at about 25.8% and Fulham at about 15.5% to be relegated; ours are 44.2% and 30.7%. The rest is model-market disagreement that the outright fit would normally have narrowed.",
+      "INPUT CHECKS on the 2026-12-07 prices, chosen because a bad paste would fail them: each bookmaker pricing all 20 clubs has a plausible margin (title 8-17% across 22 books, top four 7-11% across 12, relegation 11-17% across 14); bookmakers sharing a trading desk quote identically on every row but one across all three markets; all 15 books pricing City's relegation sit between 1.62 and 1.84, so the 53% is the market, not one stray cell. One price per club = median across the 24 sportsbooks quoting it (exchanges excluded; mean of the middle two when the count is even; prices of 1.0 dropped). The de-vigged probabilities summing to 1, 4 and 3 is NOT a check: the de-vig imposes it."
+    ]
+  }
+}
