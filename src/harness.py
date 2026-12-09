@@ -160,6 +160,30 @@ def _environment():
             "numpy": numpy.__version__, "scipy": scipy.__version__}
 
 
+def _previous_snapshot(season, as_of, snapshot_dir=None):
+    """The latest snapshot dated before as_of's day, and the gap to it in days.
+
+    Computed rather than typed: the 2026-12 catch-up note said the gap was
+    "88 days", and it was wrong two days later, when the run slipped from
+    12-07 to 12-09. Only directories holding a meta.json count as snapshots.
+    """
+    root = (snapshot_dir or SNAPSHOT_DIR) / season
+    day = pd.Timestamp(as_of).normalize()
+    dates = []
+    if root.exists():
+        for p in root.iterdir():
+            try:
+                t = pd.Timestamp(datetime.strptime(p.name, "%Y-%m-%d"))
+            except ValueError:
+                continue
+            if t < day and (p / "meta.json").exists():
+                dates.append(t)
+    if not dates:
+        return None
+    prev = max(dates)
+    return {"date": prev.strftime("%Y-%m-%d"), "days_since": int((day - prev).days)}
+
+
 def _with_xg(m):
     """Attach match-level xG where we have it (Premier League, 2014-15 on).
 
@@ -198,11 +222,14 @@ def build_history(season=CURRENT_SEASON):
 
 
 def run_snapshot(season=CURRENT_SEASON, as_of=None, n_sims=N_SIMS,
-                 league="Prem", write=True, seed=1, notes=None):
+                 league="Prem", write=True, seed=1, notes=None, use_outrights=True):
     """Fit, predict, simulate and snapshot. The whole weekly job.
 
     `notes`: optional list of hand-written strings (see load_manual_notes),
     stored as top-level `manual_notes`, explicitly marked as not computed.
+    `use_outrights=False` (CLI --no-outrights): outright prices are still
+    checked and archived, but not fitted. meta.json records that the flag did
+    it, so the snapshot never gives a false reason such as missing prices.
     """
     hist, fx = build_history(season)
     as_of = (pd.Timestamp(as_of) if as_of is not None
@@ -297,7 +324,8 @@ def run_snapshot(season=CURRENT_SEASON, as_of=None, n_sims=N_SIMS,
     # discriminates are used; the rest sit at the bookmaker's price floor
     # (everything past ~2000/1 in a title market) and are left alone.
     outright_info = {}
-    outright_status = {"usable": False, "applied": False}
+    outright_status = {"usable": False, "applied": False,
+                       "disabled_by_flag": not use_outrights}
     try:
         # PRICE AGE GUARD. The working file carries a `captured` date, and prices
         # more than a week older than as_of -- or captured AFTER it -- are
@@ -306,6 +334,7 @@ def run_snapshot(season=CURRENT_SEASON, as_of=None, n_sims=N_SIMS,
         # back to September's market. See outrights.capture_status.
         got, outright_status = OR.market_view(season, season_teams, as_of)
         outright_status["applied"] = False
+        outright_status["disabled_by_flag"] = not use_outrights
         if not got:
             if outright_status.get("source"):
                 print(f"WARNING: outright prices NOT applied: {outright_status['reason']}.")
@@ -334,6 +363,16 @@ def run_snapshot(season=CURRENT_SEASON, as_of=None, n_sims=N_SIMS,
                 arch = OR.archive(season)
                 if arch:
                     print(f"  archived market view -> {arch.relative_to(ROOT)}")
+        if got and not use_outrights:
+            # DELIBERATELY NOT FITTED. First used 2026-12-09: the market priced
+            # Man City at 53% relegation for a pending sanction while 2nd on
+            # results. One strength offset per team cannot express a binary
+            # off-pitch event; the fitter cut City by 20 expected points, matched
+            # none of their three prices, and fitted the other 19 to a league
+            # with the sanction in it. The prices are still checked, and archived
+            # above on a real run, so the market record stays complete.
+            print("  outright prices checked, NOT fitted (--no-outrights)")
+        elif got:
             # THE FITTING SIMULATOR MUST BE THE PRODUCTION SIMULATOR. Pass the
             # same as_of and the same tuned dispersion used below, or the
             # offsets are fitted against a season that is not the one being
@@ -398,6 +437,7 @@ def run_snapshot(season=CURRENT_SEASON, as_of=None, n_sims=N_SIMS,
         "n_sims": n_sims,
         "matches_played": int(sim["n_played"]),
         "matches_remaining": int(sim["n_remaining"]),
+        "previous_snapshot": _previous_snapshot(season, as_of),
         "model": {
             "window_seasons": dc.LEAGUE_PARAMS[league]["window"],
             "half_life_days": dc.LEAGUE_PARAMS[league]["half_life"],
@@ -489,8 +529,10 @@ def snapshot_history(season=CURRENT_SEASON, league="Prem", metric="title"):
 if __name__ == "__main__":
     import sys
 
-    # py src/harness.py [as_of] [--notes notes.json]
+    # py src/harness.py [as_of] [--notes notes.json] [--no-outrights]
     args = sys.argv[1:]
+    use_outrights = "--no-outrights" not in args
+    args = [a for a in args if a != "--no-outrights"]
     notes = None
     if "--notes" in args:
         i = args.index("--notes")
@@ -499,7 +541,7 @@ if __name__ == "__main__":
         notes = load_manual_notes(args[i + 1])
         del args[i:i + 2]
     as_of = args[0] if args else None
-    out = run_snapshot(as_of=as_of, notes=notes)
+    out = run_snapshot(as_of=as_of, notes=notes, use_outrights=use_outrights)
     f, meta = out["forecast"], out["meta"]
 
     print("=" * 78)

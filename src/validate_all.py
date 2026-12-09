@@ -444,6 +444,19 @@ def snapshot_provenance_checks():
     check("market prior is offered no fixture kicking off >= as_of + horizon",
           list(kept.index) == [0, 1, 2, 3], f"kept rows {list(kept.index)} of 0-5")
 
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        for name, has_meta in [("2026-08-24", True), ("2026-09-10", True),
+                               ("2026-11-01", False), ("2026-12-09", True), ("notes", True)]:
+            (root / "2627" / name).mkdir(parents=True)
+            if has_meta:
+                (root / "2627" / name / "meta.json").write_text("{}", encoding="utf-8")
+        prev = H._previous_snapshot("2627", pd.Timestamp("2026-12-09 14:00"), root)
+        none = H._previous_snapshot("2627", pd.Timestamp("2026-08-24 09:00"), root)
+    check("previous_snapshot: latest earlier day with a meta.json, gap counted",
+          prev == {"date": "2026-09-10", "days_since": 90} and none is None,
+          f"{prev} | first snapshot -> {none}")
+
     import numpy, scipy
     env = H._environment()
     check("environment records the versions actually running",
