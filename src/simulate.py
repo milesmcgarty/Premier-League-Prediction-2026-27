@@ -153,6 +153,26 @@ N_BLOCKS = 4
 DEDUCTION_P = 0.03
 DEDUCTION_RANGE = (4, 10)
 
+# CLUB-SPECIFIC SCENARIOS ({team: p}). Separate from the generic deduction
+# above: a declared off-pitch case that, with probability p, sends that club to
+# the bottom of the table. First needed 2026-12: the market priced Manchester
+# City, 2nd on results, at 53% to be relegated for a pending case, and one
+# strength offset per club cannot express a two-outcome event.
+#
+# THE EFFECT IS "PLACED BOTTOM", not a points deduction of some size D. One
+# relegation price cannot separate p from D, and a deduction big enough to
+# relegate a side 2nd on 27 points from 14 games would be enormous anyway.
+# Consequence, accepted: the relegation COUNT is right (the other clubs still
+# fill exactly the remaining places), but forcing exactly last slightly
+# distorts individual position probabilities near the bottom, including the
+# median positions the published table shows. Points are left as football
+# points; only the ranking is changed.
+#
+# The draws come from their OWN random stream, so the football in every
+# simulated season is identical whatever p is. That makes p=0 byte-identical
+# to no scenario at all, and lets the mixing be checked season by season.
+SCENARIO_STREAM = 1
+
 # Number of distinct strength draws. Each scenario plays several seasons, so the
 # cost is one grid build per scenario rather than per simulated season.
 N_SCENARIOS = 200
@@ -222,7 +242,7 @@ def simulate_season(matches, season, league, n_sims=10000, as_of=None,
                     strength_sd=None, strength_sd_promoted=None,
                     promoted_up_ratio=None, n_scenarios=N_SCENARIOS,
                     boot_sd=None, within_sd=None, n_blocks=N_BLOCKS,
-                    deduction_p=None):
+                    deduction_p=None, club_scenarios=None):
     """Simulate a season from `as_of` onwards.
 
     Matches before `as_of` use their ACTUAL results; the rest are sampled.
@@ -231,8 +251,14 @@ def simulate_season(matches, season, league, n_sims=10000, as_of=None,
 
     Strength is drawn once per SCENARIO and held fixed for every season played
     under it, which is what puts season-long correlation into the tails.
+
+    `club_scenarios` ({team: p}, see CLUB-SPECIFIC SCENARIOS): `position` is
+    then the world the market prices, with each declared club sent to the
+    bottom in a fraction p of seasons; `position_clear` is the same seasons
+    with no club-specific sanction; `scenario_fired` says which seasons fired.
     """
     rng = np.random.default_rng(seed)
+    fired = _draw_scenarios(club_scenarios, seed, n_sims)
     strength_sd = STRENGTH_SD if strength_sd is None else strength_sd
     strength_sd_promoted = (STRENGTH_SD_PROMOTED if strength_sd_promoted is None
                             else strength_sd_promoted)
@@ -275,7 +301,7 @@ def simulate_season(matches, season, league, n_sims=10000, as_of=None,
     if len(remaining) == 0:
         gd = gf - ga
         return _rank_and_pack(rng, teams, pts, gf, ga, gd, n_sims,
-                              len(played), 0, fit, strength_sd)
+                              len(played), 0, fit, strength_sd, fired)
 
     # base ratings, routed through _rating so the newcomer prior and any
     # adjustments (the transfer-value hook) are applied
@@ -391,24 +417,81 @@ def simulate_season(matches, season, league, n_sims=10000, as_of=None,
 
     gd = gf - ga
     return _rank_and_pack(rng, teams, pts, gf, ga, gd, n_sims,
-                          len(played), F, fit, strength_sd)
+                          len(played), F, fit, strength_sd, fired)
+
+
+def _draw_scenarios(club_scenarios, seed, n_sims):
+    """{team: bool[n_sims]}, whether each declared club's scenario fires in each
+    simulated season. Drawn from a stream separate from the football's, so the
+    football is the same whatever p is; never touches the main generator.
+
+    STRATIFIED: it fires in exactly round(p * n_sims) seasons, chosen at random.
+    Independent Bernoulli draws were unbiased (mean fraction 0.5338 for p=0.534
+    over 200 seeds) but the production seed fired in 51.3% of 6,000 seasons,
+    3.3 standard errors low, and the outright fit would have matched the
+    market's relegation price to that noise rather than to p."""
+    if not club_scenarios:
+        return None
+    srng = np.random.default_rng(np.random.SeedSequence(seed, spawn_key=(SCENARIO_STREAM,)))
+    fired = {}
+    for t in sorted(club_scenarios):
+        p = float(club_scenarios[t])
+        if not 0.0 <= p <= 1.0:
+            raise ValueError(f"scenario probability for {t} is {p}, not in [0, 1]")
+        f = np.zeros(n_sims, dtype=bool)
+        f[srng.permutation(n_sims)[:int(round(p * n_sims))]] = True
+        fired[t] = f
+    return fired
+
+
+def _positions(key, n_sims, n):
+    order = np.argsort(-key, axis=1)
+    position = np.empty_like(order)
+    np.put_along_axis(position, order,
+                      np.arange(1, n + 1)[None, :].repeat(n_sims, 0), axis=1)
+    return position
 
 
 def _rank_and_pack(rng, teams, pts, gf, ga, gd, n_sims, n_played, n_remaining,
-                   fit, strength_sd):
-    """Rank by points, then GD, then GF; exact ties broken uniformly at random."""
+                   fit, strength_sd, fired=None):
+    """Rank by points, then GD, then GF; exact ties broken uniformly at random.
+
+    With `fired`, a club whose scenario fires is ranked below everyone else in
+    that season: the same key, with a term no football total can overcome
+    subtracted, so the tie-break draws are shared and the clubs not sent down
+    keep their football order."""
     n = len(teams)
     key = (pts.astype(np.float64) * 1e6
            + (gd.astype(np.float64) + 200.0) * 1e3
            + gf.astype(np.float64)
            + rng.random((n_sims, n)) * 1e-3)
-    order = np.argsort(-key, axis=1)
-    position = np.empty_like(order)
-    np.put_along_axis(position, order,
-                      np.arange(1, n + 1)[None, :].repeat(n_sims, 0), axis=1)
-    return {"teams": teams, "position": position, "points": pts,
-            "gd": gd, "gf": gf, "n_sims": n_sims, "n_played": n_played,
-            "n_remaining": n_remaining, "fit": fit, "strength_sd": strength_sd}
+    position = _positions(key, n_sims, n)
+    out = {"teams": teams, "position": position, "points": pts,
+           "gd": gd, "gf": gf, "n_sims": n_sims, "n_played": n_played,
+           "n_remaining": n_remaining, "fit": fit, "strength_sd": strength_sd}
+    if fired is not None:
+        unknown = set(fired) - set(teams)
+        if unknown:
+            raise ValueError(f"scenario declared for clubs not in this league: {unknown}")
+        down = np.zeros((n_sims, n), dtype=bool)
+        for t, f in fired.items():
+            down[:, teams.index(t)] = f
+        out["position_clear"] = position
+        # 1e10 exceeds any football key (about 1.2e8 at most) while keeping the
+        # float spacing near 2e-6, far below the 1e-3 tie-break noise.
+        out["position"] = _positions(key - down * 1e10, n_sims, n)
+        out["scenario_fired"] = fired
+    return out
+
+
+def clear_world(sim):
+    """The same simulated seasons with no club-specific sanction: what the
+    published table shows. Identity when no scenario was declared."""
+    if "position_clear" not in sim:
+        return sim
+    out = dict(sim)
+    out["position"] = sim["position_clear"]
+    return out
 
 
 PROMOTED_SD_GRID = [0.15, 0.25, 0.35, 0.45, 0.55]

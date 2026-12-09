@@ -646,6 +646,45 @@ def overwrite_guard_checks():
               f"{rec['previous_git_commit']}, committed={rec['previous_was_committed']}")
 
 
+def club_scenario_checks():
+    """Option 2: a declared club sent to the bottom with probability p.
+
+    In order: nothing changes at p=0 before anything is shown to change at
+    p=1, and the mixing is checked SEASON BY SEASON across three independent
+    runs. That last one is the sharp test: with the sanction applied one season
+    out of step, City's aggregate relegation still reads exactly p and looks
+    right, while 2,946 of 6,000 seasons are wrong (planted and caught,
+    2026-12-09)."""
+    section("14. CLUB-SPECIFIC SCENARIOS (option 2)")
+    import harness as H
+    from dixon_coles import fit_for_league
+
+    city, n, p = "Manchester City", 4000, 0.534
+    hist, _ = H.build_history("2627")
+    kw = dict(matches=hist, season="2627", league="Prem", n_sims=n,
+              as_of="2026-12-09T15:00:00", fit=fit_for_league(hist, "2627", "Prem"), seed=1)
+    base = S.simulate_season(**kw)
+    p0 = S.simulate_season(**kw, club_scenarios={city: 0.0})
+    p1 = S.simulate_season(**kw, club_scenarios={city: 1.0})
+    pm = S.simulate_season(**kw, club_scenarios={city: p})
+    ci = base["teams"].index(city)
+
+    check("p=0: positions, points, GD and GF identical to no scenario at all",
+          all(np.array_equal(base[k], p0[k]) for k in ("position", "points", "gd", "gf"))
+          and S.summarise(base).equals(S.summarise(S.clear_world(p0))))
+    others = np.delete(p1["position"], ci, axis=1)
+    check("p=1: City last in every season; the other 19 fill exactly two places",
+          (p1["position"][:, ci] == 20).all() and ((others >= 18).sum(axis=1) == 2).all()
+          and (np.sort(p1["position"], axis=1) == np.arange(1, 21)).all())
+    f = pm["scenario_fired"][city]
+    check("mixing, season by season: fired ? (p=1 run) : (no-scenario run)",
+          np.array_equal(pm["position"], np.where(f[:, None], p1["position"], base["position"]))
+          and np.array_equal(pm["position_clear"], base["position"]),
+          f"fired {int(f.sum())}/{n}")
+    check("stratified: fires in exactly round(p * n) seasons",
+          int(f.sum()) == round(p * n), f"{int(f.sum())} vs {round(p * n)}")
+
+
 def main():
     quick = "--quick" in sys.argv
     m = load_matches().dropna(subset=["home_goals", "away_goals"])
@@ -667,6 +706,7 @@ def main():
     odds_fill_checks()
     published_figures_checks()
     overwrite_guard_checks()
+    club_scenario_checks()
 
     section("SUMMARY")
     passed = sum(1 for _, ok, _ in RESULTS if ok)
