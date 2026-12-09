@@ -684,6 +684,61 @@ def club_scenario_checks():
     check("stratified: fires in exactly round(p * n) seasons",
           int(f.sum()) == round(p * n), f"{int(f.sum())} vs {round(p * n)}")
 
+    # --- declaration, pricing and the detector (scenarios.py) ---
+    import json
+    import tempfile
+    from pathlib import Path
+
+    import availability as AVAIL
+    import scenarios as SC
+
+    teams = base["teams"]
+    hdr = ",".join(SC.COLUMNS) + "\n"
+
+    def loads(body):
+        with tempfile.TemporaryDirectory() as tmp:
+            f = Path(tmp) / "d.csv"
+            f.write_text(hdr + body)
+            try:
+                return SC.load_declared("2627", teams, path=f)
+            except ValueError as e:
+                return e
+
+    good = loads(f"{city},bottom,b,2026-12-09,2026-12-09\n")
+    bad = [loads("Atlantis FC,bottom,b,d,d\n"), loads(f"{city},minus10,b,d,d\n"),
+           loads(f"{city},bottom,b,d,d\n{city},bottom,b,d,d\n")]
+    check("a declaration loads; an unknown club, effect or duplicate is refused",
+          isinstance(good, dict) and list(good) == [city]
+          and all(isinstance(b, ValueError) for b in bad))
+    real = SC.load_declared("2627", teams)
+    check("the committed 2026-27 declaration names City, effect bottom",
+          list(real) == [city] and real[city]["effect"] == "bottom", f"{list(real)}")
+    ok_p = (abs(SC.price(0.534, 0.0)[0] - 0.534) < 1e-12
+            and abs(SC.price(0.5, 0.01)[0] - (0.49 / 0.99)) < 1e-12
+            and SC.price(0.5, 0.03)[0] is None and SC.price(None, 0.0)[0] is None)
+    check("p = (m - r)/(1 - r); refused above the football guard or with no price", ok_p)
+    pos = {"A": 2, "B": 2, "C": 15, "D": 3}
+    flag = SC.offpitch(pos, {"A": 0.53, "B": 0.10, "C": 0.53, "D": 0.53, "E": 0.9},
+                       {"A": 0.0, "B": 0.0, "C": 0.0, "D": 0.20, "E": 0.0})
+    check("detector: top half, market >= 25%, model < 5%, and nothing unpriced",
+          flag == ["A"], f"{flag}")
+
+    # --- the harness fails safe when the market prices an undeclared case ---
+    import harness as H
+    meta = json.loads((H.SNAPSHOT_DIR / "2627" / "2026-12-09" / "meta.json").read_text())
+    saved_fpl, saved_path = AVAIL.live_from_fpl, SC.declaration_path
+    AVAIL.live_from_fpl = lambda: dict(meta["model"]["availability"])
+    SC.declaration_path = lambda season: Path(tempfile.gettempdir()) / "no_such_decl.csv"
+    try:
+        out = H.run_snapshot(as_of="2026-12-09T15:00:00", n_sims=2000, write=False)
+    finally:
+        AVAIL.live_from_fpl, SC.declaration_path = saved_fpl, saved_path
+    om, cs = out["meta"]["model"]["outright_market"], out["meta"]["model"]["club_scenarios"]
+    check("undeclared off-pitch case: outrights NOT fitted, and meta says why",
+          om["applied"] is False and city in (om.get("not_fitted_because") or "")
+          and cs["undeclared"] == [city] and out["forecast_unconditional"] is None,
+          (om.get("not_fitted_because") or "")[:80])
+
 
 def main():
     quick = "--quick" in sys.argv

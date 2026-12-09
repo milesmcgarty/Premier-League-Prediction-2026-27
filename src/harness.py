@@ -28,6 +28,7 @@ import contracts
 import market_prior as MP
 import odds as O
 import outrights as OR
+import scenarios as SC
 import simulate as S
 from fixtures import CURRENT_SEASON, load_fixtures, played_matches
 from paths import ROOT, load_matches
@@ -37,6 +38,7 @@ N_SIMS = 20000
 UPCOMING_DAYS = 10          # how far ahead to publish match probabilities
 PRIOR_ODDS_HORIZON_DAYS = 7  # the market prior reads odds only this far past as_of
 PRIOR_BOOK = "B365"          # the book the market prior was validated on
+PREFIT_SIMS = 10000          # the pre-outright run that prices club scenarios
 
 
 def _prior_fixtures(fx, as_of, horizon_days=PRIOR_ODDS_HORIZON_DAYS):
@@ -412,6 +414,17 @@ def run_snapshot(season=CURRENT_SEASON, as_of=None, n_sims=N_SIMS,
     outright_info = {}
     outright_status = {"usable": False, "applied": False,
                        "disabled_by_flag": not use_outrights}
+    # CLUB-SPECIFIC SCENARIOS (see scenarios.py). Loaded OUTSIDE the try below:
+    # a malformed declaration must stop the run, not be swallowed as "outright
+    # odds not applied".
+    declared = SC.load_declared(season, season_teams)
+    scen_p = {}
+    scen_info = {"declared_in": (SC.declaration_path(season).relative_to(ROOT).as_posix()
+                                 if declared else None),
+                 "clubs": {}, "offpitch_detected": [], "undeclared": [],
+                 "fit_refused": None,
+                 "p_rule": "(m - r) / (1 - r) from the pre-outright model, computed "
+                           "once and not iterated"}
     try:
         # PRICE AGE GUARD. The working file carries a `captured` date, and prices
         # more than a week older than as_of -- or captured AFTER it -- are
@@ -449,6 +462,57 @@ def run_snapshot(season=CURRENT_SEASON, as_of=None, n_sims=N_SIMS,
                 arch = OR.archive(season)
                 if arch:
                     print(f"  archived market view -> {arch.relative_to(ROOT)}")
+        refused = None
+        if got:
+            # Steps 1-3 of scenarios.py's order of operations: the model as it
+            # stands, with no outright offsets and no scenario, simulated once.
+            # Its football relegation chances feed both the detector and p.
+            pre = S.simulate_season(combined, season, league, n_sims=PREFIT_SIMS,
+                                    as_of=as_of, fit=fit, seed=seed,
+                                    strength_sd_promoted=sd_promoted,
+                                    promoted_up_ratio=up_promoted)
+            nt = len(pre["teams"])
+            r_model = dict(zip(pre["teams"], (pre["position"] >= nt - 2).mean(axis=0)))
+            table_pos = S.results_table(done, season_teams).set_index("team")["pos"].to_dict()
+            m_releg = got.get("releg", {})
+            flagged = SC.offpitch(table_pos, m_releg, r_model)
+            undeclared = [t for t in flagged if t not in declared]
+            priced, unpriced = {}, []
+            for t, row in declared.items():
+                p, why = SC.price(m_releg.get(t), float(r_model[t]))
+                scen_info["clubs"][t] = {
+                    "effect": row["effect"], "basis": row["basis"],
+                    "declared": row["declared"], "last_reviewed": row["last_reviewed"],
+                    "market_releg": (round(float(m_releg[t]), 5) if t in m_releg else None),
+                    "football_releg_prefit": round(float(r_model[t]), 5),
+                    "p": None if p is None else round(p, 5),
+                    "price_captured": outright_status.get("captured"),
+                    "price_source": outright_status.get("source"),
+                    "refused": why}
+                if p is None:
+                    unpriced.append(t)
+                else:
+                    priced[t] = p
+                    if p < 0.01:
+                        print(f"  NOTE: the declared scenario for {t} is priced at p={p:.3f}; "
+                              "the market has stopped pricing it. Consider retiring it.")
+            scen_info.update(offpitch_detected=flagged, undeclared=undeclared)
+            # FAIL SAFE (option 1): an off-pitch case nobody declared, or a
+            # declared one that cannot be priced, means the other clubs' prices
+            # may carry a sanction the model cannot represent. Do not fit them.
+            if undeclared:
+                refused = ("the market prices an off-pitch case for "
+                           f"{', '.join(undeclared)}, which no scenario declares")
+            elif unpriced:
+                refused = ("a declared scenario could not be priced ("
+                           + "; ".join(f"{t}: {scen_info['clubs'][t]['refused']}"
+                                       for t in unpriced) + ")")
+            scen_info["fit_refused"] = refused
+            scen_p = priced
+            for t, p in priced.items():
+                print(f"  scenario: {t} sent to the bottom with p = {p:.3f} "
+                      f"(market {scen_info['clubs'][t]['market_releg']:.3f}, football "
+                      f"{scen_info['clubs'][t]['football_releg_prefit']:.3f})")
         if got and not use_outrights:
             # DELIBERATELY NOT FITTED. First used 2026-12-09: the market priced
             # Man City at 53% relegation for a pending sanction while 2nd on
@@ -458,15 +522,30 @@ def run_snapshot(season=CURRENT_SEASON, as_of=None, n_sims=N_SIMS,
             # with the sanction in it. The prices are still checked, and archived
             # above on a real run, so the market record stays complete.
             print("  outright prices checked, NOT fitted (--no-outrights)")
+        elif got and refused:
+            outright_status["not_fitted_because"] = refused
+            print(f"WARNING: outright prices checked, NOT fitted: {refused}.")
+            print("         Falling back to option 1. Declare the scenario in")
+            print(f"         {SC.declaration_path(season).relative_to(ROOT)} if it is real.")
         elif got:
             # THE FITTING SIMULATOR MUST BE THE PRODUCTION SIMULATOR. Pass the
-            # same as_of and the same tuned dispersion used below, or the
-            # offsets are fitted against a season that is not the one being
-            # forecast -- which is exactly what happened until 2026-09-10.
+            # same as_of, the same tuned dispersion and the same scenarios used
+            # below, or the offsets are fitted against a season that is not the
+            # one being forecast -- which is exactly what happened until
+            # 2026-09-10.
+            #
+            # A declared club's relegation price is NOT a target: it set p, and
+            # in the scenario world the club's relegation is about p whatever
+            # its strength, so it says nothing about the football and would be
+            # counted twice. Its title and top-four prices still are.
+            targets = {mk: {t: v for t, v in tg.items()
+                            if not (mk == "releg" and t in scen_p)}
+                       for mk, tg in got.items()}
             od, _hist = OR.fit_outright_offsets(
-                combined, season, league, got, fit=fit, verbose=False,
+                combined, season, league, targets, fit=fit, verbose=False,
                 sim_kw=dict(as_of=as_of, strength_sd_promoted=sd_promoted,
-                            promoted_up_ratio=up_promoted))
+                            promoted_up_ratio=up_promoted,
+                            club_scenarios=scen_p or None))
             merged = dict(fit.adjustments)
             for t, dv in od.items():
                 d0 = merged.get(t, (0.0, 0.0))
@@ -492,8 +571,13 @@ def run_snapshot(season=CURRENT_SEASON, as_of=None, n_sims=N_SIMS,
     sim = S.simulate_season(combined, season, league, n_sims=n_sims,
                             as_of=as_of, fit=fit, seed=seed,
                             strength_sd_promoted=sd_promoted,
-                            promoted_up_ratio=up_promoted)
-    forecast = S.summarise(sim, league)
+                            promoted_up_ratio=up_promoted,
+                            club_scenarios=scen_p or None)
+    # PUBLISHED: the season with no club-specific sanction. With a scenario
+    # the market-priced world is kept as well, for comparison with the prices
+    # and, eventually, for scoring against them. Identical seasons either way.
+    forecast = S.summarise(S.clear_world(sim), league)
+    forecast_uncond = S.summarise(sim, league) if scen_p else None
 
     # --- upcoming match probabilities ---
     upcoming = fx[(fx["date"] >= as_of) &
@@ -549,6 +633,7 @@ def run_snapshot(season=CURRENT_SEASON, as_of=None, n_sims=N_SIMS,
             "availability": avail_info,
             "outright_offsets": outright_info,
             "outright_market": outright_status,
+            "club_scenarios": scen_info,
             "ridge": dc.RIDGE,
             "xg_weight": fit.xg_weight,
             "xg_training_matches": fit.n_xg_matches,
@@ -575,6 +660,8 @@ def run_snapshot(season=CURRENT_SEASON, as_of=None, n_sims=N_SIMS,
     # Contract check BEFORE anything is written. A snapshot that fails is not
     # written at all: no forecast is better than a quietly malformed one.
     contracts.check_season_forecast(forecast, teams=season_teams, league=league)
+    if forecast_uncond is not None:
+        contracts.check_season_forecast(forecast_uncond, teams=season_teams, league=league)
     if len(upcoming):
         contracts.check_match_predictions(upcoming)
 
@@ -588,7 +675,11 @@ def run_snapshot(season=CURRENT_SEASON, as_of=None, n_sims=N_SIMS,
             _clear_for_replacement(d, replaces)
         d.mkdir(parents=True, exist_ok=True)
         forecast.to_csv(d / ("season_forecast_" + league + ".csv"), index=False)
-        S.position_matrix(sim).to_csv(d / ("position_matrix_" + league + ".csv"))
+        if forecast_uncond is not None:
+            forecast_uncond.to_csv(
+                d / ("season_forecast_" + league + "_unconditional.csv"), index=False)
+        S.position_matrix(S.clear_world(sim)).to_csv(
+            d / ("position_matrix_" + league + ".csv"))
         if len(upcoming):
             cols = ["date", "gameweek", "home_team", "away_team",
                     "prob_H", "prob_D", "prob_A", "exp_home_goals",
@@ -598,7 +689,8 @@ def run_snapshot(season=CURRENT_SEASON, as_of=None, n_sims=N_SIMS,
         (d / "meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
         meta["snapshot_dir"] = str(d.relative_to(ROOT))
 
-    return {"forecast": forecast, "upcoming": upcoming, "meta": meta, "sim": sim}
+    return {"forecast": forecast, "forecast_unconditional": forecast_uncond,
+            "upcoming": upcoming, "meta": meta, "sim": sim}
 
 
 def snapshot_history(season=CURRENT_SEASON, league="Prem", metric="title"):
