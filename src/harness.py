@@ -384,7 +384,11 @@ def run_snapshot(season=CURRENT_SEASON, as_of=None, n_sims=N_SIMS,
             d0 = merged.get(t, (0.0, 0.0))
             merged[t] = (d0[0] + da, d0[1] + dd)
         fit.adjustments = merged
-        avail_info = {t: round(v, 4) for t, v in live.items()}
+        # Full precision, NOT rounded. This is the one input fetched live that
+        # cannot be recomputed later, so the snapshot must hold it exactly.
+        # Stored at 4 dp until 2026-12-09, which left the 12-09 snapshot
+        # reproducible only to 0.0017 expected points from its own record.
+        avail_info = {t: float(v) for t, v in live.items()}
     except Exception as e:
         print(f"  NOTE: availability unavailable ({type(e).__name__}); "
               "injuries are invisible to this snapshot.")
