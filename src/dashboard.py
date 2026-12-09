@@ -23,20 +23,31 @@ from paths import ROOT
 OUT = ROOT / "dashboard.html"
 SNAP_DIR = ROOT / "data" / "snapshots"
 
-# Frozen held-out validation. Measured 2026-09-10; see CLAUDE.md for method.
-# These are NOT recomputed on every render -- the backtest takes minutes and the
-# numbers only move when the model does.
+# Frozen held-out validation; see CLAUDE.md for method. NOT recomputed on every
+# render -- the backtest takes minutes and the numbers only move when the model
+# does.
+#
+# EVERY RUNG IS ON THE SAME 3,420 MATCHES (re-run 2026-12-09: goals-only 0.9867,
+# + xG 0.9858, opening line 0.9578). Until 2026-12-09 this also showed
+# "+ market prior 0.9790" and "+ availability 0.9760", scored on 2,877 matches
+# (each club's first six priced matches excluded, because the prior is built
+# from them), and "closing line 0.9640", scored on 2,660 (closing odds start in
+# 2019-20). Three match sets on one axis. Those rungs return once re-scored on
+# one common set.
 VALIDATION = {
     "measured": "2026-09-10",
     "match": [
         ("Uniform (1/3 each)", 1.0986, None),
         ("Base rates", 1.0682, None),
         ("Model, goals only", 0.9868, None),
-        ("+ xG layer", 0.9858, None),
-        ("+ market prior", 0.9790, None),
-        ("+ availability", 0.9760, "published"),
-        ("Market (closing line)", 0.9640, "market"),
+        ("+ xG layer", 0.9858, "published"),
+        ("Bookmakers, opening line", 0.9578, "market"),
     ],
+    "omitted": ("Two later layers, the market prior and key-player availability, "
+                "are not shown: the prior is built from each club's first six "
+                "priced matches, so it cannot be scored on all 3,420, and "
+                "availability was scored on top of it. Both are being re-scored "
+                "on one common set."),
     "season": [
         ("Title", 0.0767, 0.1985, 0.61),
         ("Top four", 0.2590, 0.5004, 0.48),
@@ -80,7 +91,12 @@ def gather(season=CURRENT_SEASON, league="Prem"):
     fx = load_fixtures(season)
     tab = S.results_table(played_matches(fx)).set_index("team")
 
-    mkt, mkt_when = OR.latest_capture(season)
+    # The market view this snapshot actually checked, if it is archived; the
+    # newest capture otherwise (older snapshots did not record the date).
+    om = meta["model"].get("outright_market") or {}
+    cap = OR.ARCHIVE_DIR / season / f"{om.get('captured')}.csv"
+    mkt, mkt_when = (OR._read_capture(cap) if om.get("captured") and cap.exists()
+                     else OR.latest_capture(season))
     hist = snapshot_history(season, league=league, metric="title")
 
     rows = []
@@ -117,6 +133,7 @@ def gather(season=CURRENT_SEASON, league="Prem"):
 
     return {"snap": snap, "meta": meta, "rows": rows, "mp": mp,
             "hist": hist, "moves": moves, "mkt_when": mkt_when,
+            "prev_name": hist.index[-2] if len(hist) >= 2 else None,
             "played": int(meta["matches_played"]),
             "remaining": int(meta["matches_remaining"])}
 
@@ -277,6 +294,12 @@ svg{display:block;max-width:100%;height:auto}
 .caveat .lab{color:var(--market)}
 .caveat p{font-family:Newsreader,Georgia,serif;font-size:15.5px;line-height:1.6;
   color:var(--ink);max-width:66ch}
+.caveat.quiet{background:none;border-left-color:var(--line);padding:4px 18px}
+.caveat.quiet .lab{color:var(--muted)}
+.caveat.quiet p{font-size:14px;color:var(--muted)}
+details.hand summary{cursor:pointer;font-family:Azeret Mono,monospace;
+  font-size:12px;color:var(--muted)}
+details.hand ol{font-size:13.5px;padding-left:20px;margin-top:14px}
 
 footer{margin-top:52px;padding-top:18px;border-top:1px solid var(--line);
   display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
@@ -297,6 +320,69 @@ footer{margin-top:52px;padding-top:18px;border-top:1px solid var(--line);
 @media (prefers-reduced-motion:reduce){*{animation:none!important;
   transition:none!important}}
 """
+
+
+def _day(s):
+    """'2026-09-10' -> '10 Sep'."""
+    t = pd.Timestamp(s)
+    return f"{t.day} {t:%b}"
+
+
+def _ord(n):
+    return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
+
+
+# A club the market gives a real chance of relegation while it sits in the top
+# half on results, and the model -- which knows only football -- gives almost
+# none: the market is pricing something off the pitch. First seen 2026-12-09
+# (Manchester City, 2nd, priced at 53% to go down for a pending case).
+OFFPITCH_MKT_RELEG = 0.25
+OFFPITCH_MODEL_RELEG = 0.05
+
+
+def offpitch(d):
+    """Clubs the market prices as at real risk of relegation for a reason off the
+    pitch. Detected from the pattern, never named, so it retires itself."""
+    return [r for r in d["rows"]
+            if r.get("m_releg") is not None and r["pos"] and r["pos"] <= 10
+            and r["m_releg"] >= OFFPITCH_MKT_RELEG and r["releg"] < OFFPITCH_MODEL_RELEG]
+
+
+def page_notes(d):
+    """Sentences every page shows beside the forecast, as plain text.
+
+    Built from the snapshot and the market capture it checked, so none can
+    outlive the facts behind it: the gap line appears only after a gap, the
+    off-pitch line only while the market prices one, the outright line only in
+    a week the prices were not fitted.
+    """
+    meta, rows = d["meta"], d["rows"]
+    out = []
+    prev = meta.get("previous_snapshot")
+    if prev and prev["days_since"] > 8:
+        out.append(f"The previous snapshot was {_day(prev['date'])}, {prev['days_since']} "
+                   "days earlier; no forecast was made in between.")
+    out.append("The forecast assumes no club-specific points deduction: every club "
+               "carries the same small, generic risk of one.")
+    priced = [r for r in rows if r.get("m_releg") is not None]
+    for r in offpitch(d):
+        others = sum(x["m_releg"] for x in priced if x is not r)
+        out.append(
+            f"Bookmakers give {r['team']}, {_ord(r['pos'])} on results, a "
+            f"{pc(r['m_releg'], 0)} chance of relegation against {pc(r['releg'])} "
+            "here: they are pricing something off the pitch that this model does "
+            "not attempt. That same price leaves the other clubs' market "
+            f"relegation chances filling {others:.2f} of the three places, so ours "
+            "sit above the market's at the bottom partly for that reason.")
+    om = meta["model"].get("outright_market") or {}
+    if om.get("disabled_by_flag") and om.get("usable"):
+        out.append(f"Season-long bookmaker prices captured {_day(om['captured'])} were "
+                   "checked but deliberately not fitted for this snapshot, so the "
+                   "forecast is the model's own; any market figures beside it are for "
+                   "comparison only.")
+    elif om.get("source") and not om.get("applied"):
+        out.append(f"Season-long bookmaker prices were not applied: {om.get('reason')}.")
+    return out
 
 
 def esc(s):
@@ -430,11 +516,15 @@ def _tiles(d):
                  f'{"var(--good)" if mv[3]>0 else "var(--danger)"}">'
                  f'{"+" if mv[3]>0 else ""}{100*mv[3]:.1f}</span>'
                  f'<span class="cap">{esc(mv[0])} title chance, '
-                 f'{pc(mv[1],0)} to {pc(mv[2],0)} since last snapshot</span></div>')
+                 f'{pc(mv[1],0)} to {pc(mv[2],0)} since {_day(d["prev_name"])}'
+                 f'</span></div>')
+    model_ll = next(v for n, v, tag in VALIDATION["match"] if tag == "published")
+    mkt_ll = next(v for n, v, tag in VALIDATION["match"] if tag == "market")
     t.append(f'<div class="tile"><span class="lab">Held-out match log loss</span>'
-             f'<span class="big">0.9760</span>'
-             f'<span class="cap">over {VALIDATION["matches"]:,} matches; the '
-             f'closing market scores 0.9640</span></div>')
+             f'<span class="big">{model_ll:.4f}</span>'
+             f'<span class="cap">goals plus xG, over {VALIDATION["matches"]:,} '
+             f'matches; the opening line scores {mkt_ll:.4f} on the same matches'
+             f'</span></div>')
     return '<div class="tiles">' + "".join(t) + "</div>"
 
 
@@ -622,12 +712,38 @@ def _race_line(d):
             f'{pc(under["m_title"])}).')
 
 
+def _race_pointer(d):
+    """Flags a race-line club whose gap is partly not about football. Fires on the
+    same condition as the off-pitch note, so it retires with it."""
+    r = [x for x in d["rows"] if x["m_title"] is not None]
+    named = {max(r, key=lambda x: x["title"] - x["m_title"])["team"],
+             min(r, key=lambda x: x["title"] - x["m_title"])["team"]}
+    hit = [x["team"] for x in offpitch(d) if x["team"] in named]
+    return "".join(f" Not all of the {esc(t)} gap is a disagreement about football: "
+                   "the bookmakers are also pricing something off the pitch, noted "
+                   "under the table." for t in hit)
+
+
 def _fidelity_block(d):
     """The self-check, rendered. A large residual here means the outright fit is
     not doing its job -- which is exactly what was true until 2026-09-10."""
     fid = market_fidelity(d)
     if fid is None:
         return '<p style="color:var(--muted)">No archived market view.</p>'
+    om = d["meta"]["model"].get("outright_market") or {}
+    if "applied" in om and not om["applied"]:
+        # Nothing was fitted, so a residual here grades nothing: rendering it in
+        # red under "fitted to" would report a failure of a fit that never ran.
+        why = ("deliberately not fitted for this snapshot (see the notes under the table)"
+               if om.get("disabled_by_flag") else f"not applied: {esc(om.get('reason'))}")
+        # Percentage points, not a logit RMS: a model probability of 0.0% sits
+        # at the logit clip and would dominate any average (City relegation,
+        # 2026-12-09, alone made it 2.7).
+        return (f'<p style="font-size:12.5px;color:var(--muted)">This week the '
+                f'season-long prices captured {esc(_day(om["captured"])) if om.get("captured") else ""} '
+                f'were {why}. The forecast is the model&rsquo;s own, so these are '
+                f'its largest disagreements with those prices, in percentage points '
+                f'&mdash; not fitting errors.</p>' + _disagree(d))
     ok = fid["rmse"] < 0.25
     return (f'<p style="font-size:12.5px;color:var(--muted)">Outright offsets are '
             f'fitted so the simulator reproduces the bookmaker&rsquo;s title, top-four '
@@ -656,6 +772,23 @@ def render(d):
         f'<td class="hi">{pc(fin,0)}</td></tr>'
         for t, a, mk, rs, fin in ATTRIBUTION["rows"])
     mvals, svals = _validation()
+    notes_box = ('<div class="caveat quiet" style="margin-top:22px"><span class="lab">'
+                 'Read with this table</span>'
+                 + "".join(f"<p>{esc(s)}</p>" for s in page_notes(d)) + "</div>")
+    manual = meta.get("manual_notes")
+    manual_sec = "" if not manual else (
+        f'<section><details class="hand"><summary>Notes written for this snapshot '
+        f'({len(manual["items"])}) &middot; by hand, checked against the snapshot, '
+        f'not computed</summary><ol class="prose">'
+        + "".join(f'<li style="margin-bottom:10px">{esc(s)}</li>' for s in manual["items"])
+        + "</ol></details></section>")
+    prev = meta.get("previous_snapshot")
+    gap_caption = (f" There are no snapshots between {_day(prev['date'])} and "
+                   f"{_day(meta['as_of'])}: the weekly run did not happen for "
+                   f"{prev['days_since']} days, and nothing was reconstructed."
+                   if prev and prev["days_since"] > 8 else "")
+    typed = ("no figure on it is typed by hand, except in the notes marked as written "
+             "by hand" if manual else "no figure on it is typed by hand")
 
     return f"""<title>Premier League Supercomputer</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -678,7 +811,7 @@ def render(d):
   <p class="sub">A Dixon-Coles rating fitted on {m["training_matches"]:,} matches
   across two divisions, corrected by the betting market where the market knows
   more, and re-run after every round. This page is generated from the snapshot
-  written on {esc(meta["as_of"][:10])} &mdash; no figure on it is typed by hand.</p>
+  written on {esc(meta["as_of"][:10])} &mdash; {typed}.</p>
 </header>
 
 {_tiles(d)}
@@ -688,15 +821,17 @@ def render(d):
   <span class="note">Bookmaker prices de-vigged with the power method</span></div>
   {_race(d)}
   <p class="prose" style="margin-top:20px">{_race_line(d)} That gap is the
-  interesting part: on individual matches this model has never beaten the closing
-  line, so where it disagrees at season level it is usually the model that should
-  move. The exception is the part of the season no bookmaker prices yet.</p>
+  interesting part: on individual matches the bookmakers are measurably sharper
+  than this model, so where it disagrees at season level it is usually the model
+  that should move. The exception is the part of the season no
+  bookmaker prices yet.{_race_pointer(d)}</p>
 </section>
 
 <section>
   <div class="shead"><h2>Where the table finishes</h2>
   <span class="note">Ordered by expected points</span></div>
   {_table(d)}
+  {notes_box}
 </section>
 
 <section>
@@ -708,10 +843,12 @@ def render(d):
       <figure>{slope_chart(hist, top_teams)}
       <figcaption>Each weekly snapshot is written to a dated, immutable folder,
       so a mid-season change to the model shows up in the history rather than
-      quietly rewriting it.</figcaption></figure>
+      quietly rewriting it.{gap_caption}</figcaption></figure>
     </div>
     <div class="panel">
-      <h3>Does it reproduce the prices it was fitted to?</h3>
+      <h3>{"How far is it from this week&rsquo;s prices?"
+           if (m.get("outright_market") or {}).get("applied") is False
+           else "Does it reproduce the prices it was fitted to?"}</h3>
       {_fidelity_block(d)}
     </div>
   </div>
@@ -740,7 +877,7 @@ def render(d):
       <h3>What moved the forecast since August</h3>
       <div class="tscroll"><table style="min-width:0"><thead><tr>
         <th class="l">Team</th><th>24 Aug</th><th>Market</th><th>Results</th>
-        <th>Now</th></tr></thead><tbody>{att}</tbody></table></div>
+        <th>{_day(ATTRIBUTION["measured"])}</th></tr></thead><tbody>{att}</tbody></table></div>
       <p style="font-size:12.5px;color:var(--muted)">Title probability, in
       percentage points, from re-running the whole pipeline four ways at a fixed
       date. Applying the outright market to all twenty clubs moved Arsenal twice
@@ -770,7 +907,7 @@ def render(d):
       <p style="font-size:12.5px;color:var(--muted)">Each layer was kept only
       because it improved a rolling backtest with its hyperparameters chosen on
       earlier seasons. Squad value and a market blend were tested the same way
-      and rejected.</p>
+      and rejected. {esc(VALIDATION["omitted"])}</p>
     </div>
     <div class="panel">
       <h3>Season markets, against a base-rate forecast</h3>
@@ -781,6 +918,8 @@ def render(d):
     </div>
   </div>
 </section>
+
+{manual_sec}
 
 <footer>
   <span>Generated {datetime.now().strftime("%Y-%m-%d %H:%M")} from

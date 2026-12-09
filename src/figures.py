@@ -134,14 +134,17 @@ def weight_chart(out=None):
 
 
 def ladder_chart(out=None):
-    """Held-out match log loss, each layer against the market."""
+    """Held-out match log loss, each layer against the market.
+
+    Every rung is scored on the same 3,420 matches. The market prior and
+    availability rungs (scored on 2,877) and the closing line (2,660) were
+    removed on 2026-12-09 until every rung is re-scored on one common set.
+    """
     rows = [("Uniform (1/3 each)", 1.0986, PALE),
             ("Base rates", 1.0682, PALE),
             ("Model, goals only", 0.9868, GREY),
-            ("+ expected goals", 0.9858, GREY),
-            ("+ market prior", 0.9790, GREY),
-            ("+ availability", 0.9760, BLUE),
-            ("Bookmaker closing line", 0.9640, OCHRE)]
+            ("+ expected goals", 0.9858, BLUE),
+            ("Bookmakers, opening line", 0.9578, OCHRE)]
     lo, hi = 0.955, 1.105
     w = 720
     rh, pt = 30, 40
@@ -161,7 +164,7 @@ def ladder_chart(out=None):
         b.append(_txt(pl + bw + 8, y + 16, f"{v:.4f}", size=11, fill=colour,
                       weight="600"))
     b.append(_txt(18, h - 10, "The market is the benchmark, not a competitor: "
-                  "this model has never beaten the closing line.", size=11))
+                  "neither model shown beats it in any of the 9 seasons.", size=11))
     return _write(out or FIG_DIR / "logloss_ladder.svg", _svg(
         w, h, "".join(b), "Held-out match log loss by model layer"))
 
@@ -203,6 +206,13 @@ def league_table_md(season="2627", league="Prem"):
     fc = pd.read_csv(snap / f"season_forecast_{league}.csv").set_index("team")
     tab = S.results_table(played_matches(load_fixtures(season))).set_index("team")
 
+    import dashboard as DB
+    notes = DB.page_notes(DB.gather(season, league))
+    if meta.get("manual_notes"):
+        notes.append(f"This snapshot carries {len(meta['manual_notes']['items'])} notes "
+                     f"written by hand, including the reasons: `data/snapshots/{season}/"
+                     f"{snap.name}/meta.json`, under `manual_notes`.")
+
     has_q = "pts_50" in fc.columns
     out = [START, "",
            f"Snapshot **{meta['as_of'][:10]}** &middot; "
@@ -228,7 +238,11 @@ def league_table_md(season="2627", league="Prem"):
     out += ["",
             "Ordered by current position. **xPts** is mean final points across "
             "the simulations; the band is the 10th to 90th percentile. "
-            "Regenerate with `py src/figures.py`.", "", END]
+            "Regenerate with `py src/figures.py`.", ""]
+    # Caveats follow the table they qualify, never stand in front of it.
+    for i, s in enumerate(notes):
+        out += ([">"] if i else []) + [f"> {s}"]
+    out += ["", END]
     return "\n".join(out)
 
 

@@ -17,32 +17,42 @@ table is regenerated from the newest one — no figure in it is typed by hand.
 
 <!-- LEAGUE-TABLE:START -->
 
-Snapshot **2026-09-10** &middot; **30 of 380** league fixtures played (3 of 38 per club) &middot; remaining 350 simulated 20,000 times.
+Snapshot **2026-12-09** &middot; **140 of 380** league fixtures played (14 of 38 per club) &middot; remaining 240 simulated 20,000 times.
 
 | # | Club | P | W | D | L | GD | Pts | xPts | Median | 10th-90th | Title | Top 4 | Rel |
 |--:|:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| 1 | **Manchester City** | 3 | 3 | 0 | 0 | +5 | **9** | 75.4 | 76 | 63-88 | 19.6% | 80.8% | 0.0% |
-| 2 | **Arsenal** | 3 | 3 | 0 | 0 | +5 | **9** | 84.4 | 85 | 72-96 | 61.3% | 96.4% | 0.0% |
-| 3 | **Hull City** | 3 | 2 | 1 | 0 | +3 | **7** | 30.4 | 29 | 15-48 | 0.1% | 1.3% | 67.9% |
-| 4 | **Chelsea** | 3 | 2 | 0 | 1 | +1 | **6** | 70.8 | 71 | 57-84 | 10.2% | 66.0% | 0.1% |
-| 5 | **Brentford** | 3 | 1 | 2 | 0 | +3 | **5** | 54.9 | 55 | 42-68 | 0.2% | 11.6% | 2.5% |
-| 6 | **Liverpool** | 3 | 1 | 2 | 0 | +2 | **5** | 66.7 | 67 | 54-79 | 4.2% | 51.3% | 0.1% |
-| 7 | **Newcastle United** | 3 | 1 | 2 | 0 | +2 | **5** | 52.4 | 52 | 40-66 | 0.3% | 8.2% | 3.7% |
-| 8 | **Everton** | 3 | 1 | 2 | 0 | +2 | **5** | 49.1 | 49 | 38-61 | 0.0% | 3.0% | 6.0% |
-| 9 | **Leeds United** | 3 | 1 | 2 | 0 | +1 | **5** | 49.7 | 49 | 38-62 | 0.1% | 4.2% | 5.8% |
-| 10 | **Brighton** | 3 | 1 | 1 | 1 | +3 | **4** | 54.9 | 55 | 41-68 | 0.4% | 12.0% | 3.3% |
-| 11 | **Manchester United** | 3 | 1 | 1 | 1 | +1 | **4** | 63.5 | 63 | 50-76 | 2.8% | 37.1% | 0.2% |
-| 12 | **Sunderland** | 3 | 1 | 1 | 1 | +0 | **4** | 42.2 | 42 | 30-54 | 0.0% | 0.8% | 21.6% |
-| 13 | **Crystal Palace** | 3 | 1 | 0 | 2 | -4 | **3** | 43.9 | 44 | 31-57 | 0.0% | 1.3% | 18.1% |
-| 14 | **Ipswich Town** | 3 | 1 | 0 | 2 | -4 | **3** | 35.2 | 34 | 17-55 | 0.1% | 2.3% | 52.2% |
-| 15 | **Bournemouth** | 3 | 0 | 2 | 1 | -1 | **2** | 48.6 | 48 | 36-62 | 0.1% | 3.9% | 9.0% |
-| 16 | **Nottingham Forest** | 3 | 0 | 2 | 1 | -1 | **2** | 47.7 | 48 | 35-60 | 0.0% | 2.7% | 9.3% |
-| 17 | **Aston Villa** | 3 | 0 | 1 | 2 | -5 | **1** | 52.5 | 53 | 39-66 | 0.2% | 7.7% | 5.3% |
-| 18 | **Tottenham Hotspur** | 3 | 0 | 1 | 2 | -5 | **1** | 52.4 | 53 | 39-65 | 0.1% | 7.6% | 4.7% |
-| 19 | **Fulham** | 3 | 0 | 0 | 3 | -3 | **0** | 39.8 | 40 | 28-52 | 0.0% | 0.4% | 29.2% |
-| 20 | **Coventry City** | 3 | 0 | 0 | 3 | -5 | **0** | 31.6 | 31 | 13-51 | 0.1% | 1.5% | 60.9% |
+| 1 | **Arsenal** | 14 | 9 | 4 | 1 | +10 | **31** | 82.0 | 82 | 73-91 | 68.7% | 98.8% | 0.0% |
+| 2 | **Manchester City** | 14 | 8 | 3 | 3 | +10 | **27** | 75.2 | 75 | 66-85 | 24.1% | 92.5% | 0.0% |
+| 3 | **Liverpool** | 14 | 7 | 4 | 3 | +6 | **25** | 68.2 | 68 | 59-78 | 4.7% | 69.7% | 0.0% |
+| 4 | **Brighton** | 14 | 7 | 3 | 4 | +16 | **24** | 57.9 | 58 | 48-68 | 0.4% | 20.5% | 0.2% |
+| 5 | **Leeds United** | 14 | 6 | 5 | 3 | +7 | **23** | 56.6 | 57 | 47-66 | 0.2% | 14.2% | 0.3% |
+| 6 | **Brentford** | 14 | 5 | 7 | 2 | +13 | **22** | 60.1 | 60 | 50-70 | 0.7% | 29.8% | 0.2% |
+| 7 | **Chelsea** | 14 | 7 | 1 | 6 | +3 | **22** | 61.0 | 61 | 51-71 | 0.8% | 33.0% | 0.2% |
+| 8 | **Bournemouth** | 14 | 6 | 4 | 4 | +3 | **22** | 57.0 | 57 | 47-67 | 0.3% | 16.3% | 0.3% |
+| 9 | **Hull City** | 14 | 5 | 6 | 3 | +5 | **21** | 37.8 | 37 | 27-50 | 0.0% | 0.4% | 44.2% |
+| 10 | **Tottenham Hotspur** | 14 | 5 | 5 | 4 | +3 | **20** | 50.5 | 50 | 41-60 | 0.0% | 3.6% | 2.4% |
+| 11 | **Aston Villa** | 14 | 4 | 7 | 3 | -2 | **19** | 51.3 | 51 | 41-62 | 0.0% | 5.7% | 2.2% |
+| 12 | **Newcastle United** | 14 | 5 | 4 | 5 | -2 | **19** | 53.0 | 53 | 43-63 | 0.1% | 6.2% | 1.3% |
+| 13 | **Everton** | 14 | 4 | 6 | 4 | -3 | **18** | 48.9 | 49 | 39-59 | 0.0% | 2.4% | 4.2% |
+| 14 | **Coventry City** | 14 | 5 | 0 | 9 | -11 | **15** | 36.9 | 36 | 23-52 | 0.0% | 1.2% | 50.5% |
+| 15 | **Nottingham Forest** | 14 | 3 | 5 | 6 | -5 | **14** | 45.9 | 46 | 36-56 | 0.0% | 0.8% | 8.1% |
+| 16 | **Fulham** | 14 | 2 | 7 | 5 | -3 | **13** | 38.9 | 39 | 30-48 | 0.0% | 0.1% | 30.7% |
+| 17 | **Ipswich Town** | 14 | 3 | 3 | 8 | -10 | **12** | 33.1 | 31 | 19-49 | 0.1% | 1.4% | 63.5% |
+| 18 | **Sunderland** | 14 | 3 | 3 | 8 | -11 | **12** | 38.1 | 38 | 29-47 | 0.0% | 0.0% | 36.2% |
+| 19 | **Manchester United** | 14 | 2 | 5 | 7 | -12 | **11** | 50.0 | 50 | 40-60 | 0.0% | 3.3% | 3.4% |
+| 20 | **Crystal Palace** | 14 | 2 | 2 | 10 | -17 | **8** | 35.4 | 35 | 26-45 | 0.0% | 0.0% | 52.2% |
 
 Ordered by current position. **xPts** is mean final points across the simulations; the band is the 10th to 90th percentile. Regenerate with `py src/figures.py`.
+
+> The previous snapshot was 10 Sep, 90 days earlier; no forecast was made in between.
+>
+> The forecast assumes no club-specific points deduction: every club carries the same small, generic risk of one.
+>
+> Bookmakers give Manchester City, 2nd on results, a 53% chance of relegation against 0.0% here: they are pricing something off the pitch that this model does not attempt. That same price leaves the other clubs' market relegation chances filling 2.47 of the three places, so ours sit above the market's at the bottom partly for that reason.
+>
+> Season-long bookmaker prices captured 7 Dec were checked but deliberately not fitted for this snapshot, so the forecast is the model's own; any market figures beside it are for comparison only.
+>
+> This snapshot carries 9 notes written by hand, including the reasons: `data/snapshots/2627/2026-12-09/meta.json`, under `manual_notes`.
 
 <!-- LEAGUE-TABLE:END -->
 
@@ -71,7 +81,8 @@ skill.
 
 Opening odds are a softer benchmark than they look. The **closing** line has absorbed
 team news, weather and the market's own money right up to kick-off, and is the
-recognised standard. Closing prices are available from 2019-20, so on those 7 seasons:
+recognised standard. Closing prices are available from 2019-20, so on those 7 seasons
+(2,660 matches, every row scored on the same ones):
 
 | Benchmark | Log loss | Our gap |
 |---|---:|---:|
@@ -90,17 +101,24 @@ systematically overconfident, so this is checked explicitly.
 
 ### Every layer, and what each one bought
 
-Since that baseline, three layers have been added. Each was kept only because it
-improved the same held-out backtest, with its hyperparameters chosen on earlier
-seasons and frozen first:
+Since that baseline, three layers have been added: expected goals, a prior built
+from bookmaker prices, and a key-player availability adjustment. Each was kept only
+because it improved a held-out backtest, with its hyperparameters chosen on earlier
+seasons and frozen first. The chart shows the rungs scored on the same 3,420
+matches:
 
 ![Held-out match log loss by layer](docs/figures/logloss_ladder.svg)
 
-The shipped model scores **0.9760**, against **0.9640** for the closing line — a
-remaining gap of 0.0120. Two proposed layers were tested identically and
-**rejected**: a market blend (the tuner chose weight 0.00) and squad market value,
-which made things worse once the market prior was already applied. Those negative
-results are kept in the repo rather than deleted.
+The market prior and availability layers are not on it. The prior is built from
+each club's first six priced matches, so those matches have to be left out when it
+is scored, and availability was scored on top of it. A rung scored on fewer matches
+cannot sit on the same ladder, so both are being re-scored, with every other rung,
+on one common set.
+
+Two proposed layers were tested and **rejected**: a market blend (the tuner chose
+weight 0.00) and squad market value, which made things worse once the market prior
+was already applied. Those negative results are kept in the repo rather than
+deleted.
 
 ---
 

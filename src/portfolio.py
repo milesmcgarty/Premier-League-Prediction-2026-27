@@ -12,7 +12,7 @@ backtests take minutes and they only move when the model does.
 """
 from datetime import datetime
 
-from dashboard import esc, gather, pc
+from dashboard import esc, gather, page_notes, pc
 from paths import ROOT
 
 OUT = ROOT / "portfolio.html"
@@ -21,13 +21,16 @@ REPO = "https://github.com/milesmcgarty/Premier-League-Prediction-2026-27"
 SCALE = {"matches": 24232, "seasons": 26, "clubs": 71, "modules": 26,
          "lines": 5923, "held_out_seasons": 9, "held_out_matches": 3420}
 
+# Only rungs scored on the same 3,420 matches. The market prior (0.9790) and
+# availability (0.9760) were scored on 2,877 -- each club's six prior-building
+# fixtures excluded -- and the closing line (0.9640) on 2,660, since closing odds
+# start in 2019-20. Mixing them made the ladder's steps partly a change of exam.
+# They return when every rung is re-scored on one common set.
 LADDER = [("Uniform, 1/3 each", 1.0986, "base"),
           ("Historical base rates", 1.0682, "base"),
           ("Dixon-Coles, goals only", 0.9868, "step"),
-          ("+ expected-goals layer", 0.9858, "step"),
-          ("+ market prior", 0.9790, "step"),
-          ("+ key-player availability", 0.9760, "ship"),
-          ("Bookmaker closing line", 0.9640, "market")]
+          ("+ expected-goals layer", 0.9858, "ship"),
+          ("Bookmakers, opening line", 0.9578, "market")]
 
 SEASON_LEVEL = [("Title", 0.0767, 0.1985, 0.61),
                 ("Top four", 0.2590, 0.5004, 0.48),
@@ -469,7 +472,7 @@ def render(d):
 <section>
   <div class="shead">
     <span class="lab">The result</span>
-    <h2>It beats a base rate by a clear margin, and has never beaten the
+    <h2>It beats a base rate by a clear margin, and trails the
     bookmakers</h2>
     <p class="lede">Rolling backtest over {SCALE["held_out_seasons"]} held-out
     seasons and {SCALE["held_out_matches"]:,} Premier League matches.
@@ -477,12 +480,18 @@ def render(d):
     were scored. Log loss, lower is better.</p>
   </div>
   {_ladder()}
-  <p class="prose" style="margin-top:24px">The gap to the closing line is
-  <b>0.0120</b>. That the model never beats the market in any of the nine
-  seasons is the reassuring outcome, not the disappointing one: a system with no
-  team-news feed and no tracking data should not outprice a bookmaker, and a
-  result claiming otherwise would be evidence of a bug. The market is the
+  <p class="prose" style="margin-top:24px">Neither version shown beats the
+  bookmakers&rsquo; opening line in any of the nine seasons, and that is the
+  reassuring outcome, not the disappointing one: a system with no team-news feed
+  and no tracking data should not consistently outprice a bookmaker, and a result
+  claiming it did would be the first place to look for a bug. The market is the
   benchmark, not the competitor.</p>
+  <p class="prose">Two later layers, a prior built from bookmaker prices and a
+  key-player availability adjustment, are not on this ladder. The prior is
+  built from each club&rsquo;s first six priced matches, so those matches have
+  to be left out when it is scored, and availability was scored on top of it.
+  A rung scored on fewer matches cannot sit on the same ladder, so both are
+  being re-scored on one common set.</p>
   <p class="prose">The probabilities are also <b>calibrated</b>, not merely
   accurate on average. Binning predicted probability against realised frequency,
   no bin with more than 100 matches deviates by more than two standard errors.
@@ -515,6 +524,10 @@ def render(d):
   its own dated folder recording the exact configuration and git commit that
   produced it, so a mid-season change to the model shows up in the history
   instead of quietly rewriting it.</p>
+  <div class="prose" style="border-left:3px solid var(--line);padding:2px 0 2px 14px;
+    margin:22px 0 0;font-size:14px;color:var(--muted)">
+    {"".join(f"<p style='margin:0 0 8px'>{esc(s)}</p>" for s in page_notes(d))}
+  </div>
 </section>
 
 <section>
