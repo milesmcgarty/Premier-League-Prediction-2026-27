@@ -516,6 +516,47 @@ def odds_fill_checks():
           refuses(bad_date) and refuses(unknown) and refuses(unplayed))
 
 
+def published_figures_checks():
+    """Every published log loss is re-scored from code in the repo, on the match
+    set the page says, and every hard-coded copy of the ladder must agree."""
+    section("12. PUBLISHED FIGURES REPRODUCE FROM COMMITTED CODE")
+    import dashboard as DB
+    import figures as FG
+    import portfolio as PF
+    import score_layers as SL
+
+    R = SL.score()
+    ex = R[R.ex_all]
+    fresh = {"goals": R.goals.mean(), "xg": R.xg.mean(), "open": R.open.mean()}
+    check("FULL is 3,420 matches over 9 seasons, model and market on the same ones",
+          len(R) == 3420 and R.season.nunique() == 9, f"{len(R)}")
+    # Positional: the three pages label rungs differently but order them the same.
+    copies = {"dashboard": [v for _, v, _ in DB.VALIDATION["match"]],
+              "portfolio": [v for _, v, _ in PF.LADDER],
+              "figures": [v for _, v, _ in FG.LADDER_ROWS]}
+    check("the three published ladders carry identical numbers",
+          len({tuple(c) for c in copies.values()}) == 1,
+          "; ".join(f"{k} {c}" for k, c in copies.items()))
+    pub = copies["dashboard"]
+    check("uniform rung is ln 3", abs(pub[0] - np.log(3)) < 5e-5, f"{pub[0]}")
+    # 0.0001 allows the stack drift measured 2026-12-09: goals-only 0.986745 on
+    # the current libraries against 0.9868 published from the July stack.
+    tol = 1e-4
+    check("goals-only, +xG and opening line reproduce on the same 3,420",
+          abs(pub[2] - fresh["goals"]) <= tol and abs(pub[3] - fresh["xg"]) <= tol
+          and abs(pub[4] - fresh["open"]) <= tol,
+          f"published {pub[2:]}, fresh {[round(float(v), 5) for v in fresh.values()]}")
+    check("the market-prior rung reproduces 0.9790 on its own set (2,877)",
+          len(ex) == 2877 and abs(ex.prior.mean() - 0.9790) <= tol,
+          f"n={len(ex)}, {ex.prior.mean():.5f}")
+    T = SL.summarise(R)
+    check("goals-only never beats the opening line in any season (README claim)",
+          (T.goals_full_open > 0).all(), f"{int((T.goals_full_open <= 0).sum())}/9 do")
+    c = T.prior_ex_close.dropna()
+    check("with the prior, the model trails the closing line in every season it "
+          "can be measured", len(c) == 7 and (c > 0).all(), f"{int((c <= 0).sum())}/{len(c)} beat it")
+
+
 def main():
     quick = "--quick" in sys.argv
     m = load_matches().dropna(subset=["home_goals", "away_goals"])
@@ -535,6 +576,7 @@ def main():
     market_prior_checks(m)
     snapshot_provenance_checks()
     odds_fill_checks()
+    published_figures_checks()
 
     section("SUMMARY")
     passed = sum(1 for _, ok, _ in RESULTS if ok)

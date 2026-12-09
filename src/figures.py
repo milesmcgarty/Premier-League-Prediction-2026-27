@@ -133,18 +133,20 @@ def weight_chart(out=None):
         w, h, "".join(b), "Share of fitting weight from the current season"))
 
 
-def ladder_chart(out=None):
-    """Held-out match log loss, each layer against the market.
+# Every rung is scored on the same 3,420 matches (src/score_layers.py; checked
+# against a fresh re-score by validate_all). The market prior and availability
+# rungs (scored on 2,877) and the closing line (2,660) were removed on
+# 2026-12-09 until every rung is re-scored on one common set.
+LADDER_ROWS = [("Uniform (1/3 each)", 1.0986, PALE),
+               ("Base rates", 1.0682, PALE),
+               ("Model, goals only", 0.9868, GREY),
+               ("+ expected goals", 0.9858, BLUE),
+               ("Bookmakers, opening line", 0.9578, OCHRE)]
 
-    Every rung is scored on the same 3,420 matches. The market prior and
-    availability rungs (scored on 2,877) and the closing line (2,660) were
-    removed on 2026-12-09 until every rung is re-scored on one common set.
-    """
-    rows = [("Uniform (1/3 each)", 1.0986, PALE),
-            ("Base rates", 1.0682, PALE),
-            ("Model, goals only", 0.9868, GREY),
-            ("+ expected goals", 0.9858, BLUE),
-            ("Bookmakers, opening line", 0.9578, OCHRE)]
+
+def ladder_chart(out=None):
+    """Held-out match log loss, each layer against the market."""
+    rows = LADDER_ROWS
     lo, hi = 0.955, 1.105
     w = 720
     rh, pt = 30, 40

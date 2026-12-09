@@ -69,9 +69,10 @@ LAYERS = [
      "Weight each player by their share of recent minutes, then measure how "
      "much of that weight actually appeared in the last match. Live values "
      "come from the FPL injury flags.",
-     "+0.0030 on top of the market prior, positive in 8 of 9 seasons, "
-     "p = 0.018. It survives because it is information about the future, "
-     "which a prior fitted in August cannot contain."),
+     "The case for it is that it is information about the future, which a "
+     "prior fitted in August cannot contain. The evidence is being rebuilt: "
+     "the code that scored its held-out gain was never committed, so no "
+     "figure is quoted until it can be reproduced."),
     ("kept", "Monte Carlo season simulation",
      "Samples a full scoreline for every remaining fixture, so goal difference "
      "and the tie-breaks that decide titles come out right. 20,000 seasons.",
@@ -480,18 +481,26 @@ def render(d):
     were scored. Log loss, lower is better.</p>
   </div>
   {_ladder()}
-  <p class="prose" style="margin-top:24px">Neither version shown beats the
-  bookmakers&rsquo; opening line in any of the nine seasons, and that is the
-  reassuring outcome, not the disappointing one: a system with no team-news feed
-  and no tracking data should not consistently outprice a bookmaker, and a result
-  claiming it did would be the first place to look for a bug. The market is the
-  benchmark, not the competitor.</p>
+  <p class="prose" style="margin-top:24px">Neither version shown takes any
+  market information as an input, and neither beats the bookmakers&rsquo;
+  opening line in any of the nine seasons. That is the reassuring outcome, not
+  the disappointing one: a system with no team-news feed and no tracking data
+  should not outprice a bookmaker, and a result claiming it did would be the
+  first place to look for a bug. The market is the benchmark, not the
+  competitor.</p>
   <p class="prose">Two later layers, a prior built from bookmaker prices and a
   key-player availability adjustment, are not on this ladder. The prior is
   built from each club&rsquo;s first six priced matches, so those matches have
   to be left out when it is scored, and availability was scored on top of it.
   A rung scored on fewer matches cannot sit on the same ladder, so both are
   being re-scored on one common set.</p>
+  <p class="prose">The prior also changes what beating the market would mean.
+  It feeds bookmaker prices into the ratings, so the model using it is no
+  longer independent of its benchmark. With it, the model edges the opening
+  line in one season of nine, 2018-19, by an amount well within noise and on
+  the smaller set, where leaving out each club&rsquo;s earliest matches had
+  itself narrowed the gap that season. It trails the closing line in all seven
+  seasons where closing prices exist.</p>
   <p class="prose">The probabilities are also <b>calibrated</b>, not merely
   accurate on average. Binning predicted probability against realised frequency,
   no bin with more than 100 matches deviates by more than two standard errors.

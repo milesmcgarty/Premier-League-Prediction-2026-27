@@ -75,7 +75,8 @@ these were scored.
 market in any of the nine seasons — which is the expected result, and the reassuring
 one. A goals-only model with no injury, lineup or expected-goals data should not
 outprice a bookmaker; a result claiming otherwise would be evidence of a bug, not of
-skill.
+skill. That reasoning holds because a goals-only model is independent of the market.
+The shipped model is not, and is a different case ([below](#every-layer-and-what-each-one-bought)).
 
 ### Measured against the closing line
 
@@ -102,10 +103,8 @@ systematically overconfident, so this is checked explicitly.
 ### Every layer, and what each one bought
 
 Since that baseline, three layers have been added: expected goals, a prior built
-from bookmaker prices, and a key-player availability adjustment. Each was kept only
-because it improved a held-out backtest, with its hyperparameters chosen on earlier
-seasons and frozen first. The chart shows the rungs scored on the same 3,420
-matches:
+from bookmaker prices, and a key-player availability adjustment. The chart shows the
+rungs scored on the same 3,420 matches:
 
 ![Held-out match log loss by layer](docs/figures/logloss_ladder.svg)
 
@@ -113,7 +112,28 @@ The market prior and availability layers are not on it. The prior is built from
 each club's first six priced matches, so those matches have to be left out when it
 is scored, and availability was scored on top of it. A rung scored on fewer matches
 cannot sit on the same ladder, so both are being re-scored, with every other rung,
-on one common set.
+on one common set. On the 2,877 matches the prior can be scored on, it improves the
+expected-goals model from 0.9882 to 0.9790. Availability's published gain is not
+repeated here: the code that scored it was never committed, so nobody could
+reproduce it, and it stays unquoted until that code is rebuilt. The code that tuned
+the three layers' constants on earlier seasons was not committed either, and is
+being rebuilt with it.
+
+**The model with the market prior is a different case from the goals-only one.**
+The prior turns each club's first six bookmaker prices into a rating adjustment, so
+the model takes market information as an input and is no longer independent of the
+thing it is scored against. With the prior added, it edges the opening line in one
+season of nine — 2018-19, by 0.0029 log loss, z = −0.36, within noise — and it
+trails the closing line in all seven seasons where closing prices exist. Those
+figures are not on the same matches as the headline. Leaving out the fixtures the
+prior was built from takes 2018-19 from 380 matches to 320, and the 60 removed are
+each club's earliest, so which matches go matters more than how many: that change
+alone, with no prior at all, narrows the expected-goals model's 2018-19 gap to the
+opening line from +0.0102 to +0.0046. Across the nine seasons it has no consistent
+direction, but in that season it favoured the model. Availability is not in these
+figures. So "the model beat the bookmakers in 2018-19" would be a misleading
+sentence. Every figure in this paragraph and the one above it comes from
+`py src/score_layers.py`.
 
 Two proposed layers were tested and **rejected**: a market blend (the tuner chose
 weight 0.00) and squad market value, which made things worse once the market prior
